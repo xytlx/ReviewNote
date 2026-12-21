@@ -444,10 +444,10 @@ function download(name,text,type){
   notify('已请求下载 '+name+'，请查看浏览器下载记录。');
 }
 $('save').onclick=()=>{
-  download('ReviewNote.reviewnote.json',serialize(items),'application/json');
+  download('XytlxLineMemo.xytlxlinememo.json',serialize(items),'application/json');
   dirty=false;
 };
-$('export').onclick=()=>download('ReviewNote.md',markdown(items),'text/markdown');
+$('export').onclick=()=>download('XytlxLineMemo.md',markdown(items),'text/markdown');
 $('copyDialog').onclose=()=>{ $('copyText').value=''; };
 $('copy').onclick=async()=>{
   const text=markdown(items);

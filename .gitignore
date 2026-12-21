@@ -1,7 +1,7 @@
 /.qa/
 node_modules/
 __pycache__/
-*.reviewnote.json
+*.xytlxlinememo.json
 *.zip
 *.log
 .env*

@@ -12,8 +12,8 @@ const output=read('src/index.html')
   .replace('@@code@@',()=>read('src/core.mjs')+'\n\n'+read('src/ui.js'))+'\n';
 if (/@@[a-z]+@@/.test(output)) throw Error('Unresolved template placeholder');
 if (process.argv.includes('--check')) {
-  if (output!==read('ReviewNote.html')+'\n') throw Error('ReviewNote.html is stale. Run node scripts/build.mjs');
+  if (output!==read('XytlxLineMemo.html')+'\n') throw Error('XytlxLineMemo.html is stale. Run node scripts/build.mjs');
 } else {
-  fs.writeFileSync('ReviewNote.html',output);
+  fs.writeFileSync('XytlxLineMemo.html',output);
 }
-console.log('ReviewNote '+version+' · '+Buffer.byteLength(output)+' bytes');
+console.log('XytlxLineMemo '+version+' · '+Buffer.byteLength(output)+' bytes');

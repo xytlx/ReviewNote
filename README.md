@@ -1,10 +1,13 @@
-# ReviewNote · GitHub 漏改文件批注助手
+# XytlxLineMemo · GitHub 漏改文件批注助手
 
-审阅合并请求（PR）时，如果本次改动遗漏了其他文件，可以在这里记下具体位置和原因。ReviewNote 将所有批注合成一条带复选框、文件链接和行号的 Markdown 草稿。工具在本机离线运行，不读取 GitHub 账号，不索取令牌，不发送评论，不改仓库，也不会创建 GitHub 原生审阅线程。
+> [权利与来源](RIGHTS.md) · [下载最新版](https://github.com/xytlx/XytlxLineMemo/releases/latest)　原项目名为 ReviewNote，0.1.1 起改用 XytlxLineMemo。保留原有版权署名和历史版本以便追溯。可继续导入旧版 JSON 草稿。
+
+
+审阅合并请求（PR）时，如果本次改动遗漏了其他文件，可以在这里记下具体位置和原因。XytlxLineMemo 将所有批注合成一条带复选框、文件链接和行号的 Markdown 草稿。工具在本机离线运行，不读取 GitHub 账号，不索取令牌，不发送评论，不改仓库，也不会创建 GitHub 原生审阅线程。
 
 ## 第一次使用
 
-1. 双击 **ReviewNote.html**。若系统用文本编辑器打开，请右键选择“打开方式”，选 Edge 或 Chrome。只需这个文件，可单独移动。
+1. 双击 **XytlxLineMemo.html**。若系统用文本编辑器打开，请右键选择“打开方式”，选 Edge 或 Chrome。只需这个文件，可单独移动。
 2. 点 **试用示例**，查看两处模拟批注，试着调整顺序或编辑内容。
 3. 点 **复制 Markdown**，在自己的文本编辑器里查看。浏览器限制复制时，页面会选中全文，按 Ctrl+C 即可。试用后点 **新建草稿**。
 
@@ -28,9 +31,9 @@ https://github.com/github/codeql/blob/b212af08a6cffbb434f3c8a2795a579e092792fd/R
 
 | 操作 | 得到什么 |
 | --- | --- |
-| 保存草稿 | 下载 `ReviewNote.reviewnote.json`，含已加入的路径、提交号、行号、原因和建议。下次点“导入草稿”继续。 |
+| 保存草稿 | 下载 `XytlxLineMemo.xytlxlinememo.json`，含已加入的路径、提交号、行号、原因和建议。下次点“导入草稿”继续。 |
 | 导入草稿 | 先校验整个 JSON，再提示是否替换现有内容。不会合并。格式不对时保留原草稿。 |
-| 导出 .md | 下载 `ReviewNote.md`，与“复制 Markdown”的文本一致。Markdown 不用于重新导入。 |
+| 导出 .md | 下载 `XytlxLineMemo.md`，与“复制 Markdown”的文本一致。Markdown 不用于重新导入。 |
 
 页面不自动存盘。请在浏览器下载记录中确认文件确实已保存，重名处理由浏览器决定。下载内容是明文，妥善保管。未加入的输入、本地源文件内容、撤销历史均不写入 JSON。工具不主动读取剪贴板，不使用远程资源、统计服务或浏览器数据库。点击复制或保存后，系统剪贴板和下载记录由操作系统及浏览器管理。
 
@@ -39,12 +42,12 @@ https://github.com/github/codeql/blob/b212af08a6cffbb434f3c8a2795a579e092792fd/R
 - 只接收 HTTPS 的 github.com 文件地址、仓库主页和提交页。文件链接需含完整 40 位十六进制提交号，支持无行号、`#L8`、`#L8-L12`，查询参数仅支持 `?plain=1`。链接指向 Markdown 行时自动加此参数。拒绝普通分支名、标签、短提交号、PR 差异页和其他域名。
 - 离线只核对语法，不查询仓库权限、提交是否存在、是否属于该 PR、路径是否匹配或远端行数。即使文本符合 40 位格式也需自行核对。链接中的中文、空格和特殊字符按 UTF-8 逐段处理，手填相对路径中的反斜线视为目录分隔符。暂不支持带控制字符、字面反斜线或仅由空白组成的路径。
 - 本地文本限 2 MiB 和 20,000 行，每页 200 行。默认 UTF-8，可识别有 BOM 的 UTF-16，也可切换 GB18030 / GBK 或 UTF-16 字节序。二进制检测是启发式检查。遇到乱码请重新选编码，核对后再选行。超限时可改为手填。
-- 每份草稿最多 60 处，路径上限 1,024、原因和建议各 2,000 个 UTF-16 代码单元。导入只支持不超过 4 MiB 的 UTF-8 ReviewNote JSON 第 1 版。批注作为普通文本转义，预览用于检查内容和顺序。GitHub 的渲染、自动链接和评论长度限制以实际页面为准，超长评论请拆分。
+- 每份草稿最多 60 处，路径上限 1,024、原因和建议各 2,000 个 UTF-16 代码单元。导入只支持不超过 4 MiB 的 UTF-8 XytlxLineMemo JSON 第 1 版。批注作为普通文本转义，预览用于检查内容和顺序。GitHub 的渲染、自动链接和评论长度限制以实际页面为准，超长评论请拆分。
 - 在 Windows x64 的 Edge 和 Chrome 进行过离线自动化测试。其他系统、移动端真机、读屏器及 GitHub 线上发送未实测。详见[验收记录](docs/TESTING.md)。
 
 ## 本地发行与开发
 
-发布目录含单文件应用 `ReviewNote.html`、开发者源码 `ReviewNote-Source.zip` 和完整性清单 `SHA256SUMS.txt`。ZIP 解压后也能直接打开其中的 HTML。无需安装应用、扩展或本地服务器。升级时先保存 JSON，另存新版 HTML 后再导入。若需回退，保留旧 HTML 和未经新版修改的 JSON。
+发布目录含单文件应用 `XytlxLineMemo.html`、开发者源码 `XytlxLineMemo-Source.zip` 和完整性清单 `SHA256SUMS.txt`。ZIP 解压后也能直接打开其中的 HTML。无需安装应用、扩展或本地服务器。升级时先保存 JSON，另存新版 HTML 后再导入。若需回退，保留旧 HTML 和未经新版修改的 JSON。
 
 开发需要 Node.js 20 或更高版本。核心、构建和单元测试仅用内置模块。以下命令从源码根目录执行。
 
@@ -52,12 +55,12 @@ https://github.com/github/codeql/blob/b212af08a6cffbb434f3c8a2795a579e092792fd/R
 node --test test/core.test.mjs
 node scripts/build.mjs
 node scripts/build.mjs --check
-node scripts/browser.cjs ReviewNote.html
+node scripts/browser.cjs XytlxLineMemo.html
 python scripts/release.py
 python scripts/verify_release.py
 ```
 
-浏览器测试另需本地可用的 Playwright 和 Edge，可通过环境变量 `BROWSER_CHANNEL=chrome` 指定 Chrome。测试使用独立、离线的无头浏览器，输出写入 `.qa/`。不会向系统剪贴板写入。打包与核验使用 Python 3.10+ 标准库，可指定空输出目录，否则默认使用同级 `ReviewNote-0.1.0`。打包脚本拒绝覆盖非空目录。SHA-256 只能核对文件与清单是否一致，不能证明发布者身份。
+浏览器测试另需本地可用的 Playwright 和 Edge，可通过环境变量 `BROWSER_CHANNEL=chrome` 指定 Chrome。测试使用独立、离线的无头浏览器，输出写入 `.qa/`。不会向系统剪贴板写入。打包与核验使用 Python 3.10+ 标准库，可指定空输出目录，否则默认使用同级 `XytlxLineMemo-0.1.1`。打包脚本拒绝覆盖非空目录。SHA-256 只能核对文件与清单是否一致，不能证明发布者身份。
 
 - `src/core.mjs` 负责地址校验、文本解码、Markdown 和草稿格式。
 - `src/index.html`、`src/style.css`、`src/ui.js` 负责界面。修改这些源文件后重新构建，请勿单独编辑生成的 HTML。

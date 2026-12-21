@@ -8,15 +8,15 @@ import stat
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = json.loads((ROOT / "package.json").read_text("utf-8"))["version"]
-TARGET = ROOT.parent / ("ReviewNote-" + VERSION)
-HTML = "ReviewNote.html"
-SOURCE = "ReviewNote-Source.zip"
+TARGET = ROOT.parent / ("XytlxLineMemo-" + VERSION)
+HTML = "XytlxLineMemo.html"
+SOURCE = "XytlxLineMemo-Source.zip"
 MANIFEST = "SHA256SUMS.txt"
 FILES = (
     ".gitattributes", ".gitignore", "README.md", "LICENSE", "CHANGELOG.md",
     "package.json", HTML, "src/index.html", "src/style.css", "src/core.mjs",
     "src/ui.js", "scripts/build.mjs", "scripts/browser.cjs", "scripts/release.py",
-    "scripts/verify_release.py", "test/core.test.mjs", "docs/TESTING.md"
+    "scripts/verify_release.py", "test/core.test.mjs", "test/migration.test.mjs", "RIGHTS.md", "docs/TESTING.md"
 )
 
 
@@ -38,15 +38,15 @@ def verify(folder):
     with ZipFile(folder / SOURCE) as z:
         names = z.namelist()
         check(len(names) == len(set(n.casefold() for n in names)), "Duplicate or case collision")
-        check(set(names) == {"ReviewNote/" + f for f in FILES}, "Unsafe or unexpected archive paths")
+        check(set(names) == {"XytlxLineMemo/" + f for f in FILES}, "Unsafe or unexpected archive paths")
         check(z.testzip() is None, "Corrupt archive")
         for info in z.infolist():
             check(not stat.S_ISLNK(info.external_attr >> 16), "Symlink in ZIP")
-            rel = info.filename.removeprefix("ReviewNote/")
+            rel = info.filename.removeprefix("XytlxLineMemo/")
             check(z.read(info) == (ROOT / rel).read_bytes(), "Source mismatch: " + rel)
-        html = z.read("ReviewNote/" + HTML)
+        html = z.read("XytlxLineMemo/" + HTML)
         check(html == (folder / HTML).read_bytes(), "Standalone and archived HTML differ")
-        check(("ReviewNote v" + VERSION).encode() in html, "Version mismatch")
+        check(("XytlxLineMemo v" + VERSION).encode() in html, "Version mismatch")
     print(f"Verified {VERSION}: 2 checksums, {len(names)} archive files, same portable HTML")
 
 
