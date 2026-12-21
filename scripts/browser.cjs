@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 
-const file=path.resolve(process.argv[2]||'XytlxLineMemo.html');
+const file=path.resolve(process.argv[2]||'LXLineMemo.html');
 const channel=process.env.BROWSER_CHANNEL||'msedge';
 const qa=path.resolve('.qa');
 fs.mkdirSync(qa,{recursive:true});
@@ -57,7 +57,7 @@ async function runAll(){
       assert.ok(over<=1,'horizontal overflow '+over+' at '+width+' large='+large);
     }
     await p.goto(pathToFileURL(file).href);
-    assert.match(await p.title(),/XytlxLineMemo/);
+    assert.match(await p.title(),/LXLineMemo/);
     assert.ok(await el('copy').isDisabled());
     await shot('empty');
     await fit(1366,720);
@@ -145,7 +145,7 @@ async function runAll(){
     await action(0,'删除');
     await click('undo');
     await click('undo');
-    const json=await download('save','.xytlxlinememo.json');
+    const json=await download('save','.lxlinememo.json');
     const payload=JSON.parse(json);
     assert.equal(payload.items.length,2);
     assert.equal(payload.items[0].reason,'先保留这些文字');
@@ -156,7 +156,7 @@ async function runAll(){
     assert.equal(await p.locator('#list article').count(),0);
     await upload('importFile','notes.json',json);
     await p.locator('#list article').last().waitFor();
-    assert.equal(await download('save','.xytlxlinememo.json'),json);
+    assert.equal(await download('save','.lxlinememo.json'),json);
     pass('刷新后从空白页加载保存的 JSON 并原样导出');
     await upload('importFile','bad.json',json.replace(sha,'main'));
     await el('notice').filter({hasText:/导入失败/}).waitFor();
@@ -165,7 +165,7 @@ async function runAll(){
     await upload('importFile','notes.json',json);
     await click('okConfirm');
     assert.equal(await p.locator('#list article').count(),2);
-    assert.equal(await download('save','.xytlxlinememo.json'),json);
+    assert.equal(await download('save','.lxlinememo.json'),json);
     await click('rawMode');
     const actual=await download('export','.md');
     assert.equal(await value('raw'),actual);

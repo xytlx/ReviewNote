@@ -26,7 +26,7 @@ def build(folder):
         out.write(payload[HTML])
     with ZipFile(folder / SOURCE, "x") as archive:
         for name, data in payload.items():
-            entry = ZipInfo("XytlxLineMemo/" + name)
+            entry = ZipInfo("LXLineMemo/" + name)
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)

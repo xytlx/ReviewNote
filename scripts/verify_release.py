@@ -8,9 +8,9 @@ import stat
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = json.loads((ROOT / "package.json").read_text("utf-8"))["version"]
-TARGET = ROOT.parent / ("XytlxLineMemo-" + VERSION)
-HTML = "XytlxLineMemo.html"
-SOURCE = "XytlxLineMemo-Source.zip"
+TARGET = ROOT.parent / ("LXLineMemo-" + VERSION)
+HTML = "LXLineMemo.html"
+SOURCE = "LXLineMemo-Source.zip"
 MANIFEST = "SHA256SUMS.txt"
 FILES = (
     ".gitattributes", ".gitignore", "README.md", "LICENSE", "CHANGELOG.md",
@@ -38,15 +38,15 @@ def verify(folder):
     with ZipFile(folder / SOURCE) as z:
         names = z.namelist()
         check(len(names) == len(set(n.casefold() for n in names)), "Duplicate or case collision")
-        check(set(names) == {"XytlxLineMemo/" + f for f in FILES}, "Unsafe or unexpected archive paths")
+        check(set(names) == {"LXLineMemo/" + f for f in FILES}, "Unsafe or unexpected archive paths")
         check(z.testzip() is None, "Corrupt archive")
         for info in z.infolist():
             check(not stat.S_ISLNK(info.external_attr >> 16), "Symlink in ZIP")
-            rel = info.filename.removeprefix("XytlxLineMemo/")
+            rel = info.filename.removeprefix("LXLineMemo/")
             check(z.read(info) == (ROOT / rel).read_bytes(), "Source mismatch: " + rel)
-        html = z.read("XytlxLineMemo/" + HTML)
+        html = z.read("LXLineMemo/" + HTML)
         check(html == (folder / HTML).read_bytes(), "Standalone and archived HTML differ")
-        check(("XytlxLineMemo v" + VERSION).encode() in html, "Version mismatch")
+        check(("LXLineMemo v" + VERSION).encode() in html, "Version mismatch")
     print(f"Verified {VERSION}: 2 checksums, {len(names)} archive files, same portable HTML")
 
 

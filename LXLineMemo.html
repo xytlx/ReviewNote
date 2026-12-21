@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>XytlxLineMemo · GitHub 漏改文件批注助手</title>
+<title>LXLineMemo · GitHub 漏改文件批注助手</title>
 <!--
 MIT License
 
@@ -228,7 +228,7 @@ dialog .actions button{min-height:44px}
 </style>
 </head>
 <body>
-<noscript>请用启用了 JavaScript 的现代浏览器打开 XytlxLineMemo.html。</noscript>
+<noscript>请用启用了 JavaScript 的现代浏览器打开 LXLineMemo.html。</noscript>
 <a class="skip" href="#main">跳到批注编辑区</a>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
   <symbol id="i-logo" viewBox="0 0 40 40">
@@ -394,7 +394,7 @@ dialog .actions button{min-height:44px}
       </div>
     </section>
   </div>
-  <footer><span>本页不自动保存。关闭前请用“保存草稿”下载 JSON 文件。</span><span>XytlxLineMemo v0.1.1 · MIT</span></footer>
+  <footer><span>本页不自动保存。关闭前请用“保存草稿”下载 JSON 文件。</span><span>LXLineMemo v0.1.2 · MIT</span></footer>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="spread"><h2 id="guideTitle">怎样获取固定链接？</h2><button data-close data-icon="close" class="iconBtn" aria-label="关闭帮助"></button></div>
@@ -561,12 +561,12 @@ function checked(items) {
   return items.map(prepare);
 }
 export function serialize(items) {
-  return JSON.stringify({format:'XytlxLineMemo', version:1, items:checked(items)},null,2);
+  return JSON.stringify({format:'LXLineMemo', version:1, items:checked(items)},null,2);
 }
 export function deserialize(text) {
   let data;
   try { data = JSON.parse(text); } catch { throw new Error('无法读取 JSON，请选择用“保存草稿”下载的文件。'); }
-  requireValue(['ReviewNote','XytlxLineMemo'].includes(data?.format) && data.version===1,'请使用 XytlxLineMemo 保存的第 1 版 JSON 草稿。');
+  requireValue(['ReviewNote','XytlxLineMemo','LXLineMemo'].includes(data?.format) && data.version===1,'请使用 LXLineMemo 保存的第 1 版 JSON 草稿。');
   return checked(data.items);
 }
 
@@ -1033,10 +1033,10 @@ function download(name,text,type){
   notify('已请求下载 '+name+'，请查看浏览器下载记录。');
 }
 $('save').onclick=()=>{
-  download('XytlxLineMemo.xytlxlinememo.json',serialize(items),'application/json');
+  download('LXLineMemo.lxlinememo.json',serialize(items),'application/json');
   dirty=false;
 };
-$('export').onclick=()=>download('XytlxLineMemo.md',markdown(items),'text/markdown');
+$('export').onclick=()=>download('LXLineMemo.md',markdown(items),'text/markdown');
 $('copyDialog').onclose=()=>{ $('copyText').value=''; };
 $('copy').onclick=async()=>{
   const text=markdown(items);

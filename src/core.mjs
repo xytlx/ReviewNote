@@ -137,12 +137,12 @@ function checked(items) {
   return items.map(prepare);
 }
 export function serialize(items) {
-  return JSON.stringify({format:'XytlxLineMemo', version:1, items:checked(items)},null,2);
+  return JSON.stringify({format:'LXLineMemo', version:1, items:checked(items)},null,2);
 }
 export function deserialize(text) {
   let data;
   try { data = JSON.parse(text); } catch { throw new Error('无法读取 JSON，请选择用“保存草稿”下载的文件。'); }
-  requireValue(['ReviewNote','XytlxLineMemo'].includes(data?.format) && data.version===1,'请使用 XytlxLineMemo 保存的第 1 版 JSON 草稿。');
+  requireValue(['ReviewNote','XytlxLineMemo','LXLineMemo'].includes(data?.format) && data.version===1,'请使用 LXLineMemo 保存的第 1 版 JSON 草稿。');
   return checked(data.items);
 }
 
