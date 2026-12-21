@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ReviewNote · GitHub 漏改文件批注助手</title>
+<!--
+@@license@@
+-->
+<style>
+@@style@@
+</style>
+</head>
+<body>
+<noscript>请用启用了 JavaScript 的现代浏览器打开 ReviewNote.html。</noscript>
+<a class="skip" href="#main">跳到批注编辑区</a>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+  <symbol id="i-logo" viewBox="0 0 40 40">
+    <rect width="40" height="40" rx="12" fill="#087869"/>
+    <path d="M10 11a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-8l-6 5v-5h-2a2 2 0 0 1-2-2Z" fill="none" stroke="white" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M15 15h10m-10 5h5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="29" cy="26" r="5.2" stroke="#087869" stroke-width="2.4" fill="#ffb65c"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M4 5 12 2l8 3v6q0 7-8 11-8-4-8-11zM8.5 11.5l2.5 2.6L16 9"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 15V3m-5 5 5-5 5 5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h12l5 5v12H3V3zm3 17v-7h10v7M8 3v5h7V3"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zm9 0v5h5M9 14h6m-3-3v6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 4H4v16h16v-8M9 15l1-4 9-9 3 3-9 9zm7-10 3 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6l2 2 4-5m-6 13 2 2 4-5m4-7h8m-8 10h8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-3 3m5 4a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l3-3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 18V5a1 1 0 0 1 1-1h6l3 3h8a1 1 0 0 1 1 1v2H5L2 19h17l3-9h-1"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 10h10a5 5 0 0 1 0 10h-3M9 4l-6 6 6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  <symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>Review<b>Note</b></span></div>
+    <span class="brandSub">GitHub 审阅助手</span>
+    <span class="offline" data-icon="shield">离线运行</span>
+    <nav aria-label="草稿文件与帮助">
+      <button id="import" data-icon="import" title="从 JSON 文件继续编辑">导入草稿</button>
+      <input type="file" id="importFile" hidden accept=".json,application/json" aria-label="选择 JSON 草稿">
+      <button id="save" data-icon="save" disabled title="下载可继续编辑的 JSON 文件">保存草稿</button>
+      <button id="help" class="iconBtn" data-icon="help" aria-label="使用帮助" title="使用帮助"></button>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="intro">
+    <div>
+      <h1>漏改文件批注</h1>
+      <p>标出这次改动遗漏的文件和行号，合成一条可粘贴到 GitHub 的审阅意见。</p>
+    </div>
+    <div class="actions">
+      <button id="demo" class="mint" data-icon="play">试用示例</button>
+      <button id="new" class="outline" data-icon="new">新建草稿</button>
+    </div>
+  </div>
+  <div id="demoHint" class="hint" hidden>示例草稿 · 链接指向真实历史文件，批注为模拟内容。点“新建草稿”开始自己的审阅。</div>
+  <div class="columns">
+    <section class="card editor" aria-labelledby="editorTitle">
+      <div class="cardHead">
+        <h2><span data-icon="edit" class="tile"></span><span id="editorTitle">新增批注</span></h2>
+        <button id="reset" class="quiet" data-icon="undo">重置</button>
+      </div>
+      <div class="fields" id="editor">
+        <div class="switch modes" role="group" aria-label="定位文件的方式">
+          <button id="urlMode" data-icon="link" aria-pressed="true">粘贴链接</button>
+          <button id="manualMode" data-icon="folder" aria-pressed="false">本地选行 / 手填</button>
+        </div>
+        <div id="urlFields">
+          <div class="spread">
+            <label for="url">GitHub 文件链接</label>
+            <button id="how" class="text" data-icon="help">怎样获取固定链接？</button>
+          </div>
+          <textarea rows="2" id="url" spellcheck="false" autocomplete="off" placeholder="https://github.com/所有者/仓库/blob/提交号/文件名#L12-L18" aria-describedby="linkTip linkError"></textarea>
+          <p class="sub" id="linkTip">在 GitHub 文件页按 <kbd>Y</kbd> 固定版本，再复制地址。可省略行号。</p>
+          <p class="error" id="linkError" role="alert" hidden></p>
+          <div id="resolved" hidden></div>
+        </div>
+        <div id="manualFields" hidden>
+          <label for="repo">仓库</label>
+          <input id="repo" autocomplete="off" spellcheck="false" placeholder="所有者/仓库名，或粘贴仓库主页链接">
+          <label for="sha">完整提交号</label>
+          <input id="sha" autocomplete="off" spellcheck="false" placeholder="40 位提交号，或粘贴 GitHub 提交链接">
+          <div class="spread localActions">
+            <button class="outline" id="pick" data-icon="folder">选择本地文件</button>
+            <input id="source" type="file" hidden aria-label="打开本地文本文件">
+            <select id="encoding" aria-label="本地文件编码">
+              <option value="auto">自动 · UTF-8 / BOM</option>
+              <option value="gb18030">GB18030 / GBK</option>
+              <option value="utf-16le">UTF-16 LE</option>
+              <option value="utf-16be">UTF-16 BE</option>
+            </select>
+          </div>
+          <p class="sub">可选，限 2 MiB 以内的文本。文件内容只用于选行，不随草稿导出。</p>
+          <div class="spread" id="fileBar" hidden><strong id="fileName"></strong><button id="removeFile" class="text">移除文件</button></div>
+          <p id="fileError" role="alert" class="error" hidden></p>
+          <div id="viewer" hidden>
+            <p class="sub" id="lineTip">点一行选单行，再点另一行选范围。也可用 ↑ ↓ 移动，按回车选行。</p>
+            <div id="code" role="group" aria-label="本地文件行号" aria-describedby="lineTip"></div>
+            <div id="pages" class="spread" hidden>
+              <button id="previousPage" class="outline">上一页</button>
+              <span id="pageNum"></span>
+              <button id="nextPage" class="outline">下一页</button>
+            </div>
+          </div>
+          <label for="path">仓库内路径</label>
+          <input id="path" spellcheck="false" autocomplete="off" placeholder="例如 docs/使用说明.md">
+          <p class="sub">请补全文件夹名，核对本地内容与提交版本一致。用原始文件名，空格直接填写。</p>
+          <div class="range">
+            <div><label for="start">起始行</label><input inputmode="numeric" id="start" placeholder="可选"></div>
+            <div><label for="end">结束行</label><input inputmode="numeric" id="end" placeholder="单行留空"></div>
+            <button id="clearRange" class="text">清除行号</button>
+          </div>
+          <p class="sub" id="selection">行号都留空时，将指向整个文件。</p>
+          <p id="manualError" role="alert" class="error" hidden></p>
+        </div>
+        <div>
+          <div class="spread"><label for="reason">漏改原因</label><span class="counter" id="length">0 / 2000</span></div>
+          <textarea id="reason" rows="2" placeholder="例如，接口参数改名后，使用文档还保留着旧名称。" spellcheck="false"></textarea>
+        </div>
+        <div>
+          <label for="suggestion">修改建议 <span class="optional">选填</span></label>
+          <textarea id="suggestion" rows="2" placeholder="例如，同步更新示例中的参数，并补充默认值。" spellcheck="false"></textarea>
+        </div>
+        <p id="noteError" role="alert" class="error" hidden></p>
+        <button class="primary" id="add" data-icon="plus">加入草稿</button>
+      </div>
+    </section>
+    <section class="card draft" aria-labelledby="draftTitle">
+      <div class="cardHead">
+        <h2 id="draftTitle"><span class="tile" data-icon="list"></span>审阅草稿 <span class="badge" id="count">0</span></h2>
+        <div class="switch" role="group" aria-label="草稿视图">
+          <button id="previewMode" aria-pressed="true">预览</button>
+          <button id="rawMode" aria-pressed="false">Markdown</button>
+        </div>
+      </div>
+      <div class="spread history" id="history" hidden><span id="deleted"></span><button id="undo" class="text" data-icon="undo">撤销删除</button></div>
+      <p class="hint" id="pending" hidden></p>
+      <div id="empty">
+        <svg viewBox="0 0 240 164" aria-hidden="true" fill="none">
+          <path d="M30 105c-8-26 12-67 53-74s64-17 96 3c25 16 39 46 25 78-10 23-68 36-101 30s-64-7-73-37Z" fill="#e5f5f0"/>
+          <g stroke-linecap="round" stroke-linejoin="round">
+            <path d="M51 91H36a15 15 0 1 0 0 30h28m101 12h32a19 19 0 0 0 19-19V72" stroke="#579a90" stroke-width="1.7" stroke-dasharray="3 6"/>
+            <rect x="54" y="40" width="99" height="105" rx="10" transform="rotate(-8 54 40)" fill="#b4e1d6" stroke="#58ad9c" stroke-width="1.6"/>
+            <path d="M74 31q0-10 10-10h63l25 25v82q0 10-10 10H84q-10 0-10-10Z" fill="#fff" stroke="#266157" stroke-width="2.4"/>
+            <path d="M147 22v16q0 8 8 8h16" stroke="#266157" stroke-width="2.3" fill="#daefe9"/>
+            <path d="M91 44h31" stroke="#0a8171" stroke-width="5"/>
+            <path d="M91 62h58m-58 33h58m-58 13h40m-40 12h28" stroke="#b7ceca" stroke-width="4"/>
+            <rect x="86" y="70" width="74" height="16" rx="4" fill="#ffedca"/>
+            <path d="M92 78h43" stroke="#db9239" stroke-width="3.5"/>
+            <path d="M150 65a8 8 0 0 1 8-8h36a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8h-19l-13 10V97h-4a8 8 0 0 1-8-8Z" fill="#087869" stroke="#075e54" stroke-width="2"/>
+            <path d="m165 77 8 7 13-14" stroke="#fff" stroke-width="3.5"/>
+            <path d="M41 41v13m-6-6h12m147-22v11m-5-5h10" stroke="#eb9e3d" stroke-width="3"/>
+            <circle cx="214" cy="60" r="3" fill="#5aa297"/><circle cx="45" cy="73" r="3" fill="#5aa297"/>
+          </g>
+        </svg>
+        <h3>还没有批注</h3>
+        <p>粘贴文件链接，写下漏改原因。<br>加入草稿后，可在这里调整顺序和内容。</p>
+      </div>
+      <div id="list" hidden></div>
+      <textarea id="raw" aria-label="Markdown 源码" spellcheck="false" readonly hidden></textarea>
+      <div class="bottom">
+        <div class="outputs">
+          <button id="export" class="outline" data-icon="download" disabled>导出 .md</button>
+          <button id="copy" class="dark" data-icon="copy" disabled>复制 Markdown</button>
+        </div>
+        <p class="sub" id="outputTip">只生成普通评论草稿，不会自动发送或创建行内审阅线程。</p>
+      </div>
+    </section>
+  </div>
+  <footer><span>本页不自动保存。关闭前请用“保存草稿”下载 JSON 文件。</span><span>ReviewNote v@@version@@ · MIT</span></footer>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="spread"><h2 id="guideTitle">怎样获取固定链接？</h2><button data-close data-icon="close" class="iconBtn" aria-label="关闭帮助"></button></div>
+  <ol>
+    <li>在 GitHub 打开这次审阅对应版本的文件。分支上的内容会变，直接复制地址可能让行号错位。</li>
+    <li>按 <kbd>Y</kbd>，看地址里的 <code>/blob/</code> 后是否变成 40 位提交号。如果快捷键无效，在行号旁的菜单选 <b>Copy permalink</b>。</li>
+    <li>点击行号可选一行，按住 <kbd>Shift</kbd> 再点末行可选一段。复制地址或使用 <b>Copy permalink</b>。Markdown 文件先切到源码视图。</li>
+  </ol>
+  <h3>本地选行与核对</h3>
+  <p>可粘贴仓库主页和提交链接，选择同一版本的文本文件。浏览器只提供文件名，需自行补全仓库内的目录。离线只检查格式，无法确认仓库、提交、文件和行号是否真实匹配。</p>
+  <h3>怎样交给对方？</h3>
+  <p>逐条加入草稿，复制 Markdown 后粘贴到 GitHub 的普通评论框。请在 GitHub 预览，检查链接、提及和敏感信息，再自行决定是否发送。批注按普通文本处理，本站不连接 GitHub，不需要令牌。</p>
+  <p>“保存草稿”下载可再次导入的 JSON，包含路径、提交号和批注，不包含本地文件内容。“导出 .md”适合阅读或粘贴。两种文件均为明文。</p>
+  <button data-close class="primary">知道了</button>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">替换当前草稿？</h2><p id="confirmText"></p>
+  <div class="actions"><button id="cancelConfirm" class="outline" autofocus>取消</button><button id="okConfirm" class="primary">确认替换</button></div>
+</dialog>
+<dialog id="copyDialog" aria-labelledby="copyTitle">
+  <h2 id="copyTitle">请手动复制</h2>
+  <p>浏览器限制了自动复制。已选中全文，请按 Ctrl+C（Mac 用 ⌘C），或长按后选择复制。</p>
+  <textarea id="copyText" aria-label="待复制的 Markdown" rows="8" readonly></textarea>
+  <button class="primary" data-close>关闭</button>
+</dialog>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<script type="module">
+@@code@@
+</script>
+</body>
+</html>

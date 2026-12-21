@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ReviewNote · GitHub 漏改文件批注助手</title>
+<!--
+MIT License
+
+Copyright (c) 2026 ReviewNote contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<style>
+:root {
+  --bg:#f3f6f6; --ink:#192c34; --secondary:#455961; --quiet:#5d6e77;
+  --teal:#087568; --deep:#056359; --mint:#e5f5ef; --line:#dbe3e5;
+  --control:#b6c5c9; --subtle:#f1f5f5; --warn:#85500e; --paper:#fff;
+  --mono:Consolas,"SFMono-Regular","Liberation Mono",monospace;
+  font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.55; color:var(--ink); background:var(--bg);
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body,h1,h2,h3,p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
+button,select{cursor:pointer;touch-action:manipulation}
+button {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid transparent;background:transparent;padding:8px 13px;
+  font-size:.9rem;font-weight:550;border-radius:9px;min-height:40px;
+  transition:color .16s,background-color .16s,border-color .16s;
+  overflow-wrap:anywhere;
+}
+button:hover:enabled{color:var(--deep);background:var(--subtle)}
+button:active:enabled{box-shadow:inset 0 0 0 2px #0a615425}
+button:disabled{cursor:not-allowed;color:#829096}
+button:focus-visible,a:focus-visible,select:focus-visible,#code:focus-visible{outline:3px solid #148579;outline-offset:2px}
+svg{display:block;flex:none}
+.symbols{width:0;height:0;position:absolute}
+.icon{height:1.23em;width:1.23em;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.iconBtn{padding:7px;min-width:40px}
+.iconBtn .icon{width:21px;height:21px}
+.skip{position:fixed;clip-path:inset(50%);top:10px;left:8px;background:white;color:var(--teal);padding:8px;z-index:5}
+.skip:focus{clip-path:none}
+.wrap{width:min(1216px,92%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.bar,.brand,nav,.actions,.intro,.spread,.cardHead,h2,footer,.offline,.text,.quiet,.localActions,.ops,.itemTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar{min-height:74px;padding-block:12px;gap:18px}
+.brand{font-size:1.44rem;letter-spacing:-.9px;font-weight:730;line-height:1.1;gap:10px}
+.brand b{color:var(--teal);font-weight:inherit}
+.brand svg{width:39px;height:39px}
+.brandSub{font-size:.94rem;color:var(--quiet);border-left:1px solid var(--line);padding-left:18px}
+.offline{margin-left:auto;gap:5px;color:#146c5f;font-size:.83rem;background:#eef8f4;border-radius:20px;padding:5px 11px;white-space:nowrap}
+nav{gap:2px;color:var(--secondary)}
+nav .iconBtn{margin-left:4px}
+.intro,.spread,.cardHead,footer{justify-content:space-between}
+.intro{padding:32px 0 24px;gap:16px}
+h1{font-size:clamp(1.64rem,2.4vw,2rem);font-weight:700;letter-spacing:-.03em;line-height:1.4}
+.intro p{font-size:.96rem;color:var(--quiet);margin-top:6px}
+.outline{background:var(--paper);border-color:#cbd7da;color:#344950}
+.outline:hover:enabled{border-color:#68ab9f;background:#f8fffc}
+.mint{background:#e1f3ec;color:var(--deep);border-color:#b7ded3}
+.mint:hover:enabled{background:#caecdf}
+.columns{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 7px #18394204,0 1px 2px #18394204;overflow-wrap:anywhere}
+.cardHead{padding:17px 24px;border-bottom:1px solid #e7eded;min-height:76px}
+h2{font-size:1.16rem;font-weight:680;line-height:1.4}
+.tile{display:grid;place-items:center;color:var(--teal);background:var(--mint);width:34px;height:34px;border-radius:10px;flex:none}
+.tile .icon{width:20px;height:20px}
+h3{font-size:1.05rem}
+.badge{font-size:.84rem;color:var(--teal);font-weight:650;background:#e7f5f0;border-radius:8px;min-width:26px;padding:3px 6px;text-align:center}
+.quiet,.text{font-size:.84rem;color:var(--quiet);font-weight:500;padding:4px 6px;min-height:32px;gap:5px}
+.text{color:var(--teal);padding-inline:2px}
+.text:hover:enabled{text-decoration:underline;background:none}
+.fields{padding:22px 24px 24px;display:grid;gap:18px}
+.fields .spread{gap:3px 8px}
+.switch{background:var(--subtle);border-radius:10px;display:flex;padding:4px;gap:4px;max-width:100%}
+.switch button{font-size:.835rem;font-weight:550;min-height:32px;border-radius:7px;color:var(--quiet);padding:3px 12px;flex:auto}
+.switch button[aria-pressed=true]{color:var(--deep);background:white;box-shadow:0 1px 4px #0a383318,0 0 0 1px #dfe8e7}
+.modes button{font-size:.91rem;min-height:39px;flex:1}
+label{font-weight:600;display:inline-block;color:#273f47;font-size:.926rem}
+.optional,.counter,.sub,footer,#pageNum{color:var(--quiet);font-size:.821rem;font-weight:400}
+.counter{font-variant-numeric:tabular-nums}
+.optional{margin-left:5px}
+input,textarea,select{display:block;border:1px solid var(--control);padding:10px 12px;font-size:.94rem;border-radius:9px;line-height:1.6;width:100%;background:#fff;min-height:44px}
+input,textarea{margin-top:7px}
+textarea{resize:vertical}
+#url{min-height:4.75rem;font-family:var(--mono);font-size:.89rem;overflow-wrap:anywhere}
+#reason{min-height:5rem}
+textarea::placeholder,input::placeholder{color:#77868d}
+input:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px #169c881c}
+[aria-invalid=true]{border-color:#c1352a}
+.sub,.error{margin-top:7px}
+.error{color:#ae2c21;font-size:.875rem}
+.sub{line-height:1.65}
+kbd{display:inline-block;font:600 .8rem var(--mono);padding:2px 5px;color:#486067;background:var(--subtle);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px}
+.primary,.dark{background:var(--teal);font-weight:600;color:white;min-height:46px;font-size:.963rem}
+.dark{background:#203b42}
+.primary:hover:enabled{background:var(--deep);color:white}
+.dark:hover:enabled{background:#0b292f;color:white}
+.dark:disabled,.primary:disabled{color:#63757c;background:#e0e7e9}
+#resolved{background:#eef9f5;padding:10px 14px;font-size:.84375rem;border-radius:8px;margin-top:10px;color:var(--deep);white-space:pre-wrap}
+#manualFields>label:not(:first-child){margin-top:14px}
+.localActions{margin-top:18px}
+.localActions select{width:auto;max-width:100%;font-size:.85rem;padding:7px}
+#fileBar,#viewer,#pages{margin-top:10px;font-size:.876rem}
+#code{max-height:16rem;background:#f8fafa;overflow:auto;border:1px solid var(--line);border-radius:8px;scroll-padding:6px}
+#code button{display:flex;justify-content:start;text-align:left;width:max-content;min-width:100%;font: .846rem/1.65 var(--mono);white-space:pre;gap:10px;border-radius:0;padding:0 8px 0 0;min-height:32px}
+#code button:focus-visible{outline-offset:-3px}
+#code button span{display:inline-block;background:#e9f0f1;min-width:54px;text-align:right;padding-inline:7px;position:sticky;left:0;color:#49636b}
+#code button[aria-pressed=true],#code button[aria-pressed=true] span{background:#ceefe3;color:#065448}
+.range{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-top:13px}
+.range>div{flex:1;min-width:88px}
+.range button{min-height:44px}
+.draft{display:flex;flex-direction:column;min-height:612px;position:sticky;top:14px}
+#empty{flex:1;display:grid;justify-items:center;align-content:center;text-align:center;gap:10px;padding:30px 18px 40px;background:radial-gradient(#eff4f4 1px,transparent 1px) center/18px 18px}
+#empty svg{width:min(210px,95%);height:auto;margin-bottom:6px}
+#empty p{color:var(--quiet);font-size:.91rem;line-height:1.82}
+.bottom{border-top:1px solid #e7eded;padding:20px 24px}
+.bottom .sub{text-align:center;margin-top:10px}
+.outputs{display:flex;gap:12px;flex-wrap:wrap}
+.outputs button{min-height:46px;flex:1 1 120px}
+.outputs .dark{flex-grow:2}
+#list{padding:18px 22px;max-height:max(380px,calc(100vh - 350px));overflow:auto;flex:1;scroll-padding:6px}
+article{border:1px solid var(--line);padding:14px 16px 6px;border-radius:12px;font-size:.91rem}
+article+article{margin-top:14px}
+article.live{border:1px dashed var(--teal);background:#f6fcfa}
+.itemTop{gap:8px}
+.itemTop strong{font-size:.947rem;flex:1;white-space:pre-wrap}
+.meta{font: .82rem/1.6 var(--mono);color:var(--quiet);margin:6px 0 10px}
+article p{white-space:pre-wrap;margin-block:6px}
+article p b{font-size:.837rem;margin-right:8px;color:var(--secondary)}
+.ops{gap:4px;justify-content:flex-end;color:var(--secondary);border-top:1px solid #ecf0f1;margin-top:11px;padding-top:5px}
+.ops button{font-size:.81rem;padding:6px;min-width:34px;min-height:34px}
+.ops .remove:hover{background:#fff1ec;color:#a23528}
+.ops button:disabled{opacity:.6}
+.history{font-size:.85rem;color:var(--quiet);padding:6px 24px;border-bottom:1px solid var(--line)}
+#raw{flex:1;min-height:350px;font:.88rem/1.7 var(--mono);border-radius:0;border:0;background:#f8fafa;padding:20px 24px;overflow-wrap:anywhere;margin:0}
+#raw:focus{outline:2px solid var(--teal);outline-offset:-2px}
+.hint{background:#fff5e3;color:#81490d;font-size:.85rem;padding:10px 22px}
+#demoHint{border:1px solid #f2d5a3;border-radius:10px;margin-bottom:14px}
+footer{padding:19px 2px 28px}
+dialog{color:var(--ink);padding:26px 28px;border-radius:18px;border:none;max-width:min(540px,92vw);max-height:90vh;overflow:auto;overflow-wrap:anywhere;box-shadow:0 10px 40px #0827282b}
+dialog::backdrop{background:#0a272e64}
+dialog p,dialog li{font-size:.938rem;line-height:1.8;color:var(--secondary);margin:9px 0}
+dialog ol{padding-left:1.4em}
+dialog h3{margin-top:18px}
+dialog>.primary{margin-top:16px;width:100%}
+dialog .actions{justify-content:flex-end;margin-top:22px}
+dialog .actions button{min-height:44px}
+#notice{position:fixed;inset:auto 50% 24px auto;width:max-content;transform:translateX(50%);max-width:min(90%,600px);font-size:.92rem;background:#173c3c;color:white;padding:13px 20px;border-radius:10px;z-index:5;pointer-events:none;overflow-wrap:anywhere}
+#notice.bad{background:#8f362a}
+@media(min-width:951px){
+  .columns:has(#urlMode[aria-pressed=true]) .draft:has(#empty:not([hidden])){align-self:stretch;position:static}
+}
+@media(min-width:951px) and (max-height:840px){
+  .bar{min-height:60px;padding-block:9px}
+  .intro{padding-block:16px 15px}
+  h1{font-size:1.72rem}
+  .cardHead{min-height:60px;padding-block:10px}
+  .fields,.bottom{padding-block:14px;gap:12px}
+  .modes button{min-height:34px}
+  textarea,#url,#reason{min-height:0;padding-block:8px;margin-top:5px}
+  .draft{min-height:530px}
+  #empty{padding-block:18px}
+  #list{max-height:max(300px,calc(100vh - 322px))}
+  #notice{bottom:10px;padding:9px 14px}
+}
+@media(max-width:1050px){
+  .wrap{width:94%}.columns{gap:16px}.cardHead,.fields,.bottom{padding-inline:18px}
+  .brandSub{display:none}.bar{gap:12px}
+}
+@media(max-width:950px){
+  .wrap{max-width:720px}.columns{grid-template-columns:1fr}
+  .draft{position:static;min-height:460px}
+  .intro{padding-block:24px 18px}.intro .actions{flex:auto}
+  .bar{gap:8px}.offline{font-size:.77rem}nav button{padding-inline:8px}
+  #list{max-height:none}
+}
+@media(max-width:675px){
+  .wrap{width:92%}.bar{gap:8px;padding:14px 0 6px}
+  nav{width:100%;justify-content:space-between;gap:2px}
+  nav button{padding-inline:4px}
+  .intro{gap:12px}h1{font-size:1.54rem}.intro p{font-size:.905rem}
+  .card{border-radius:14px}.fields,.cardHead,.bottom,#list{padding:16px}
+  .cardHead{min-height:60px;padding-block:12px}
+  .fields{gap:14px}.fields .spread{gap:2px}
+  .switch button{padding-inline:8px}
+  .modes button{gap:5px;font-size:.883rem;padding-inline:3px}
+  .draft .switch{flex:auto}
+  .outputs{gap:8px}.outputs button{padding-inline:6px;font-size:.875rem}
+  .outputs .dark{flex-basis:146px}
+  .draft{min-height:430px}
+  #empty{padding-block:16px 24px}
+  #empty svg{width:155px}
+  .range{gap:8px}
+  .localActions select{margin-top:6px}
+  .hint, .history{padding-inline:14px}
+  dialog{padding:20px}
+  input,textarea,#url{font-size:1rem}
+  .actions button{flex:auto}
+  .brand{font-size:1.3rem}
+}
+@media(pointer:coarse){
+  button,.iconBtn,.text,.quiet,.ops button,#code button,.modes button,.switch button{min-height:44px}
+  .iconBtn,.ops button{min-width:44px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<noscript>请用启用了 JavaScript 的现代浏览器打开 ReviewNote.html。</noscript>
+<a class="skip" href="#main">跳到批注编辑区</a>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+  <symbol id="i-logo" viewBox="0 0 40 40">
+    <rect width="40" height="40" rx="12" fill="#087869"/>
+    <path d="M10 11a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-8l-6 5v-5h-2a2 2 0 0 1-2-2Z" fill="none" stroke="white" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M15 15h10m-10 5h5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="29" cy="26" r="5.2" stroke="#087869" stroke-width="2.4" fill="#ffb65c"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M4 5 12 2l8 3v6q0 7-8 11-8-4-8-11zM8.5 11.5l2.5 2.6L16 9"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 15V3m-5 5 5-5 5 5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h12l5 5v12H3V3zm3 17v-7h10v7M8 3v5h7V3"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zm9 0v5h5M9 14h6m-3-3v6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 4H4v16h16v-8M9 15l1-4 9-9 3 3-9 9zm7-10 3 3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6l2 2 4-5m-6 13 2 2 4-5m4-7h8m-8 10h8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-3 3m5 4a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l3-3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 18V5a1 1 0 0 1 1-1h6l3 3h8a1 1 0 0 1 1 1v2H5L2 19h17l3-9h-1"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 10h10a5 5 0 0 1 0 10h-3M9 4l-6 6 6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  <symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>Review<b>Note</b></span></div>
+    <span class="brandSub">GitHub 审阅助手</span>
+    <span class="offline" data-icon="shield">离线运行</span>
+    <nav aria-label="草稿文件与帮助">
+      <button id="import" data-icon="import" title="从 JSON 文件继续编辑">导入草稿</button>
+      <input type="file" id="importFile" hidden accept=".json,application/json" aria-label="选择 JSON 草稿">
+      <button id="save" data-icon="save" disabled title="下载可继续编辑的 JSON 文件">保存草稿</button>
+      <button id="help" class="iconBtn" data-icon="help" aria-label="使用帮助" title="使用帮助"></button>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="intro">
+    <div>
+      <h1>漏改文件批注</h1>
+      <p>标出这次改动遗漏的文件和行号，合成一条可粘贴到 GitHub 的审阅意见。</p>
+    </div>
+    <div class="actions">
+      <button id="demo" class="mint" data-icon="play">试用示例</button>
+      <button id="new" class="outline" data-icon="new">新建草稿</button>
+    </div>
+  </div>
+  <div id="demoHint" class="hint" hidden>示例草稿 · 链接指向真实历史文件，批注为模拟内容。点“新建草稿”开始自己的审阅。</div>
+  <div class="columns">
+    <section class="card editor" aria-labelledby="editorTitle">
+      <div class="cardHead">
+        <h2><span data-icon="edit" class="tile"></span><span id="editorTitle">新增批注</span></h2>
+        <button id="reset" class="quiet" data-icon="undo">重置</button>
+      </div>
+      <div class="fields" id="editor">
+        <div class="switch modes" role="group" aria-label="定位文件的方式">
+          <button id="urlMode" data-icon="link" aria-pressed="true">粘贴链接</button>
+          <button id="manualMode" data-icon="folder" aria-pressed="false">本地选行 / 手填</button>
+        </div>
+        <div id="urlFields">
+          <div class="spread">
+            <label for="url">GitHub 文件链接</label>
+            <button id="how" class="text" data-icon="help">怎样获取固定链接？</button>
+          </div>
+          <textarea rows="2" id="url" spellcheck="false" autocomplete="off" placeholder="https://github.com/所有者/仓库/blob/提交号/文件名#L12-L18" aria-describedby="linkTip linkError"></textarea>
+          <p class="sub" id="linkTip">在 GitHub 文件页按 <kbd>Y</kbd> 固定版本，再复制地址。可省略行号。</p>
+          <p class="error" id="linkError" role="alert" hidden></p>
+          <div id="resolved" hidden></div>
+        </div>
+        <div id="manualFields" hidden>
+          <label for="repo">仓库</label>
+          <input id="repo" autocomplete="off" spellcheck="false" placeholder="所有者/仓库名，或粘贴仓库主页链接">
+          <label for="sha">完整提交号</label>
+          <input id="sha" autocomplete="off" spellcheck="false" placeholder="40 位提交号，或粘贴 GitHub 提交链接">
+          <div class="spread localActions">
+            <button class="outline" id="pick" data-icon="folder">选择本地文件</button>
+            <input id="source" type="file" hidden aria-label="打开本地文本文件">
+            <select id="encoding" aria-label="本地文件编码">
+              <option value="auto">自动 · UTF-8 / BOM</option>
+              <option value="gb18030">GB18030 / GBK</option>
+              <option value="utf-16le">UTF-16 LE</option>
+              <option value="utf-16be">UTF-16 BE</option>
+            </select>
+          </div>
+          <p class="sub">可选，限 2 MiB 以内的文本。文件内容只用于选行，不随草稿导出。</p>
+          <div class="spread" id="fileBar" hidden><strong id="fileName"></strong><button id="removeFile" class="text">移除文件</button></div>
+          <p id="fileError" role="alert" class="error" hidden></p>
+          <div id="viewer" hidden>
+            <p class="sub" id="lineTip">点一行选单行，再点另一行选范围。也可用 ↑ ↓ 移动，按回车选行。</p>
+            <div id="code" role="group" aria-label="本地文件行号" aria-describedby="lineTip"></div>
+            <div id="pages" class="spread" hidden>
+              <button id="previousPage" class="outline">上一页</button>
+              <span id="pageNum"></span>
+              <button id="nextPage" class="outline">下一页</button>
+            </div>
+          </div>
+          <label for="path">仓库内路径</label>
+          <input id="path" spellcheck="false" autocomplete="off" placeholder="例如 docs/使用说明.md">
+          <p class="sub">请补全文件夹名，核对本地内容与提交版本一致。用原始文件名，空格直接填写。</p>
+          <div class="range">
+            <div><label for="start">起始行</label><input inputmode="numeric" id="start" placeholder="可选"></div>
+            <div><label for="end">结束行</label><input inputmode="numeric" id="end" placeholder="单行留空"></div>
+            <button id="clearRange" class="text">清除行号</button>
+          </div>
+          <p class="sub" id="selection">行号都留空时，将指向整个文件。</p>
+          <p id="manualError" role="alert" class="error" hidden></p>
+        </div>
+        <div>
+          <div class="spread"><label for="reason">漏改原因</label><span class="counter" id="length">0 / 2000</span></div>
+          <textarea id="reason" rows="2" placeholder="例如，接口参数改名后，使用文档还保留着旧名称。" spellcheck="false"></textarea>
+        </div>
+        <div>
+          <label for="suggestion">修改建议 <span class="optional">选填</span></label>
+          <textarea id="suggestion" rows="2" placeholder="例如，同步更新示例中的参数，并补充默认值。" spellcheck="false"></textarea>
+        </div>
+        <p id="noteError" role="alert" class="error" hidden></p>
+        <button class="primary" id="add" data-icon="plus">加入草稿</button>
+      </div>
+    </section>
+    <section class="card draft" aria-labelledby="draftTitle">
+      <div class="cardHead">
+        <h2 id="draftTitle"><span class="tile" data-icon="list"></span>审阅草稿 <span class="badge" id="count">0</span></h2>
+        <div class="switch" role="group" aria-label="草稿视图">
+          <button id="previewMode" aria-pressed="true">预览</button>
+          <button id="rawMode" aria-pressed="false">Markdown</button>
+        </div>
+      </div>
+      <div class="spread history" id="history" hidden><span id="deleted"></span><button id="undo" class="text" data-icon="undo">撤销删除</button></div>
+      <p class="hint" id="pending" hidden></p>
+      <div id="empty">
+        <svg viewBox="0 0 240 164" aria-hidden="true" fill="none">
+          <path d="M30 105c-8-26 12-67 53-74s64-17 96 3c25 16 39 46 25 78-10 23-68 36-101 30s-64-7-73-37Z" fill="#e5f5f0"/>
+          <g stroke-linecap="round" stroke-linejoin="round">
+            <path d="M51 91H36a15 15 0 1 0 0 30h28m101 12h32a19 19 0 0 0 19-19V72" stroke="#579a90" stroke-width="1.7" stroke-dasharray="3 6"/>
+            <rect x="54" y="40" width="99" height="105" rx="10" transform="rotate(-8 54 40)" fill="#b4e1d6" stroke="#58ad9c" stroke-width="1.6"/>
+            <path d="M74 31q0-10 10-10h63l25 25v82q0 10-10 10H84q-10 0-10-10Z" fill="#fff" stroke="#266157" stroke-width="2.4"/>
+            <path d="M147 22v16q0 8 8 8h16" stroke="#266157" stroke-width="2.3" fill="#daefe9"/>
+            <path d="M91 44h31" stroke="#0a8171" stroke-width="5"/>
+            <path d="M91 62h58m-58 33h58m-58 13h40m-40 12h28" stroke="#b7ceca" stroke-width="4"/>
+            <rect x="86" y="70" width="74" height="16" rx="4" fill="#ffedca"/>
+            <path d="M92 78h43" stroke="#db9239" stroke-width="3.5"/>
+            <path d="M150 65a8 8 0 0 1 8-8h36a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8h-19l-13 10V97h-4a8 8 0 0 1-8-8Z" fill="#087869" stroke="#075e54" stroke-width="2"/>
+            <path d="m165 77 8 7 13-14" stroke="#fff" stroke-width="3.5"/>
+            <path d="M41 41v13m-6-6h12m147-22v11m-5-5h10" stroke="#eb9e3d" stroke-width="3"/>
+            <circle cx="214" cy="60" r="3" fill="#5aa297"/><circle cx="45" cy="73" r="3" fill="#5aa297"/>
+          </g>
+        </svg>
+        <h3>还没有批注</h3>
+        <p>粘贴文件链接，写下漏改原因。<br>加入草稿后，可在这里调整顺序和内容。</p>
+      </div>
+      <div id="list" hidden></div>
+      <textarea id="raw" aria-label="Markdown 源码" spellcheck="false" readonly hidden></textarea>
+      <div class="bottom">
+        <div class="outputs">
+          <button id="export" class="outline" data-icon="download" disabled>导出 .md</button>
+          <button id="copy" class="dark" data-icon="copy" disabled>复制 Markdown</button>
+        </div>
+        <p class="sub" id="outputTip">只生成普通评论草稿，不会自动发送或创建行内审阅线程。</p>
+      </div>
+    </section>
+  </div>
+  <footer><span>本页不自动保存。关闭前请用“保存草稿”下载 JSON 文件。</span><span>ReviewNote v0.1.0 · MIT</span></footer>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="spread"><h2 id="guideTitle">怎样获取固定链接？</h2><button data-close data-icon="close" class="iconBtn" aria-label="关闭帮助"></button></div>
+  <ol>
+    <li>在 GitHub 打开这次审阅对应版本的文件。分支上的内容会变，直接复制地址可能让行号错位。</li>
+    <li>按 <kbd>Y</kbd>，看地址里的 <code>/blob/</code> 后是否变成 40 位提交号。如果快捷键无效，在行号旁的菜单选 <b>Copy permalink</b>。</li>
+    <li>点击行号可选一行，按住 <kbd>Shift</kbd> 再点末行可选一段。复制地址或使用 <b>Copy permalink</b>。Markdown 文件先切到源码视图。</li>
+  </ol>
+  <h3>本地选行与核对</h3>
+  <p>可粘贴仓库主页和提交链接，选择同一版本的文本文件。浏览器只提供文件名，需自行补全仓库内的目录。离线只检查格式，无法确认仓库、提交、文件和行号是否真实匹配。</p>
+  <h3>怎样交给对方？</h3>
+  <p>逐条加入草稿，复制 Markdown 后粘贴到 GitHub 的普通评论框。请在 GitHub 预览，检查链接、提及和敏感信息，再自行决定是否发送。批注按普通文本处理，本站不连接 GitHub，不需要令牌。</p>
+  <p>“保存草稿”下载可再次导入的 JSON，包含路径、提交号和批注，不包含本地文件内容。“导出 .md”适合阅读或粘贴。两种文件均为明文。</p>
+  <button data-close class="primary">知道了</button>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">替换当前草稿？</h2><p id="confirmText"></p>
+  <div class="actions"><button id="cancelConfirm" class="outline" autofocus>取消</button><button id="okConfirm" class="primary">确认替换</button></div>
+</dialog>
+<dialog id="copyDialog" aria-labelledby="copyTitle">
+  <h2 id="copyTitle">请手动复制</h2>
+  <p>浏览器限制了自动复制。已选中全文，请按 Ctrl+C（Mac 用 ⌘C），或长按后选择复制。</p>
+  <textarea id="copyText" aria-label="待复制的 Markdown" rows="8" readonly></textarea>
+  <button class="primary" data-close>关闭</button>
+</dialog>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<script type="module">
+export const FILE_LIMIT = 2 * 1024 * 1024;
+export const DRAFT_LIMIT = 4 * 1024 * 1024;
+export const MAX_ITEMS = 60;
+const control = /[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u;
+const shaHint = '需要完整的 40 位提交号。请回到 GitHub 文件页，按 Y 后重新复制链接。分支、标签和短提交号无法在离线时确认。';
+
+function requireValue(ok, message, field) {
+  if (!ok) throw Object.assign(new Error(message), {field});
+}
+
+function repository(raw) {
+  const name = raw.trim().replace(/^https:\/\/github\.com\//i,'').replace(/\/$/,'').replace(/\.git$/i,'');
+  requireValue(/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?\/[a-z\d._-]{1,100}$/i.test(name)
+    && !/\/\.{1,2}$/.test(name), '请填入“所有者/仓库名”或完整的 GitHub 仓库主页链接。','repo');
+  return name;
+}
+
+const commitURL = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/commit\/([a-f\d]{40})\/?$/i;
+export function inferRepo(raw) {
+  const slug = commitURL.exec(raw.trim())?.[1];
+  if(!slug) return '';
+  try { return repository(slug)===slug ? slug : ''; } catch { return ''; }
+}
+
+function commit(raw, repo) {
+  const text = raw.trim();
+  const match = commitURL.exec(text);
+  if (match) requireValue(match[1].toLowerCase() === repo.toLowerCase(), '提交链接与所填仓库不一致，请核对。','sha');
+  const sha = (match?.[2] || text).toLowerCase();
+  requireValue(/^[a-f\d]{40}$/.test(sha) && !/^0+$/.test(sha), shaHint,'sha');
+  return sha;
+}
+
+function validatePath(path) {
+  requireValue(path.trim() && path.length<=1024 && !control.test(path) && !/^[a-z]:|\\/i.test(path)
+    && !path.split('/').some(part => ['', '.', '..'].includes(part)),
+    '请填写仓库内的相对路径，例如 src/目录/文件名。不要带盘符、空目录、.. 或控制字符。最长 1024 字符。','path');
+  return path;
+}
+
+function range(first, last, total) {
+  if (!first && !last) return {start:null,end:null};
+  const read = (value,field) => {
+    requireValue(/^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)), '行号应是从 1 开始的整数，单行只填起始行。',field);
+    requireValue(total == null || Number(value)<=total, '行号超出本地文件范围，请按实际行数填写。',field);
+    return Number(value);
+  };
+  const start = read(first,'start');
+  const end = last ? read(last,'end') : start;
+  requireValue(end>=start,'结束行不能小于起始行，请交换两个行号。','end');
+  return {start,end};
+}
+
+export function manual({repo,sha,path,start,end,plain=false},total) {
+  repo = repository(repo.trim() || inferRepo(sha));
+  sha = commit(sha,repo);
+  path = validatePath(path.replaceAll('\\','/'));
+  const lines = range(start.trim(),end.trim(),total);
+  return {repo,sha,path,...lines,plain:plain || Boolean(lines.start && /\.(md|mdx|markdown|mdown|mkd)$/i.test(path))};
+}
+
+// Match the raw URL first. URL() would silently resolve '..' and backslashes.
+export function parseLink(raw) {
+  const text = raw.trim();
+  const parts = /^https:\/\/github\.com\/([^/?#]+\/[^/?#]+)\/blob\/([^/?#]+)\/([^?#]+)(\?[^#]*)?(#.*)?$/i.exec(text);
+  requireValue(parts && text.split('/')[5]==='blob' && !control.test(text) && text.length<16000,
+    '请粘贴以 https://github.com/ 开头、包含 /blob/ 的文件链接。请勿粘贴 PR 或目录地址。','url');
+  const [,repo,sha,pathname,query,anchor] = parts;
+  requireValue(sha.trim()===sha,shaHint,'url');
+  requireValue(!query || query==='?plain=1','只支持 ?plain=1 参数。请从文件页重新复制固定链接。','url');
+  let path;
+  try {
+    path=pathname.split('/').map(segment=>{
+      const decoded = decodeURIComponent(segment);
+      if (/[/\\]/.test(decoded)) throw new Error();
+      return decoded;
+    }).join('/');
+  } catch {
+    throw Object.assign(new Error('路径编码有误。请重新复制原始链接，文件名中的 % 应写成 %25。'),{field:'url'});
+  }
+  const lines = anchor && /^#L(\d+)(?:-L(\d+))?$/.exec(anchor);
+  requireValue(!anchor || lines,'行号格式应为 #L8 或 #L8-L12。','url');
+  requireValue(repository(repo)===repo && !sha.includes(':'),'请检查仓库名称和提交号。','url');
+  return manual({repo,sha,path,start:lines?.[1]||'',end:lines?.[2]||'',plain:Boolean(query)});
+}
+
+function encoded(segment) {
+  return encodeURIComponent(segment).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+}
+export function link({repo,sha,path,start,end,plain}) {
+  const hash = start ? '#L'+start+(end!==start ? '-L'+end : '') : '';
+  return 'https://github.com/'+repo+'/blob/'+sha+'/'+path.split('/').map(encoded).join('/')+(plain?'?plain=1':'')+hash;
+}
+export function lineLabel({start,end}) {
+  return start ? '第 '+start+(start!==end?'–'+end:'')+' 行' : '整个文件';
+}
+
+export function readLines(bytes, encoding='auto') {
+  requireValue(bytes.length>0 && bytes.length<=FILE_LIMIT,'请选择非空文本文件，大小不超过 2 MiB。');
+  if (encoding==='auto') {
+    if (bytes[0]===255 && bytes[1]===254) encoding='utf-16le';
+    else if (bytes[0]===254 && bytes[1]===255) encoding='utf-16be';
+    else encoding='utf-8';
+  }
+  let value;
+  try {
+    value=new TextDecoder(encoding,{fatal:true}).decode(bytes);
+  } catch {
+    throw new Error('无法按当前编码读取。请切换到 GB18030 或将文件另存为 UTF-8。');
+  }
+  requireValue(value && !/[\x00-\x08\x0e-\x1f]/.test(value),'文件为空或包含二进制数据，请换用文本文件。');
+  const lines=value.split(/\r\n?|\n/,20002);
+  if (lines.at(-1)==='') lines.pop();
+  requireValue(lines.length<=20000,'文件超过 20,000 行，请直接填写行号或粘贴固定链接。');
+  return lines;
+}
+
+export function prepare(item) {
+  requireValue(item && ['repo','sha','path','reason','suggestion'].every(key=>typeof item[key]==='string') &&
+    typeof item.plain==='boolean' && ((item.start===null && item.end===null) ||
+    (Number.isSafeInteger(item.start) && Number.isSafeInteger(item.end))), '条目字段缺失或类型错误。');
+  const target = manual({...item,start:String(item.start??''),end:String(item.end??'')});
+  requireValue(item.repo===target.repo && item.sha===target.sha && item.path===target.path,'条目的仓库、提交号或路径格式有误。');
+  function clean(value,field) {
+    const result = value.replace(/\r\n?/g,'\n').trim();
+    requireValue(result.length<=2000 && !control.test(result.replace(/[\t\n]/g,'')),
+      '每栏最多 2,000 字符，请移除特殊控制字符。',field);
+    return result;
+  }
+  const reason=clean(item.reason,'reason');
+  requireValue(reason,'写下漏改原因，让对方知道需要检查什么。','reason');
+  return {...target,reason,suggestion:clean(item.suggestion,'suggestion')};
+}
+
+function checked(items) {
+  requireValue(Array.isArray(items) && items.length>0 && items.length<=MAX_ITEMS,'每份草稿需有 1 至 60 处批注。');
+  return items.map(prepare);
+}
+export function serialize(items) {
+  return JSON.stringify({format:'ReviewNote', version:1, items:checked(items)},null,2);
+}
+export function deserialize(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('无法读取 JSON，请选择用“保存草稿”下载的文件。'); }
+  requireValue(data?.format==='ReviewNote' && data.version===1,'请使用 ReviewNote 保存的第 1 版 JSON 草稿。');
+  return checked(data.items);
+}
+
+function literal(text) {
+  return text.replace(/[\\\x21-\x2a\-\[\]<>@_~\x60{}|]/g,'\\$&')
+    .split('\n').map(s=>s.trim()||'&#160;').join('  \n  ');
+}
+export function markdown(items) {
+  const lines=checked(items).map(item=>{
+    const label = item.repo+' · '+item.path;
+    const fence = String.fromCharCode(96).repeat(1+Math.max(0,...(label.match(/\x60+/g)||[]).map(x=>x.length)));
+    const pad = label.endsWith(String.fromCharCode(96))?' ':'';
+    const title = fence+pad+label+pad+fence+' · '+lineLabel(item);
+    const parts = ['- [ ] ['+title+']('+link(item)+')','**原因** '+literal(item.reason)];
+    if(item.suggestion) parts.push('**建议** '+literal(item.suggestion));
+    return parts.join('  \n  ');
+  });
+  return '### 建议补充的修改\n\n'+lines.join('\n\n');
+}
+
+// Runs as an inline module after core.mjs in the portable HTML.
+const $ = id=>document.getElementById(id);
+const value = id=>$(id).value;
+const set = (id,text)=>{ $(id).textContent=text; };
+const show = (id,on)=>{ $(id).hidden=!on; };
+const node = (tag,text,cls)=>{
+  const element=document.createElement(tag);
+  if(text!=null) element.textContent=text;
+  if(cls) element.className=cls;
+  return element;
+};
+function icon(name) {
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('class','icon');
+  svg.setAttribute('aria-hidden','true');
+  const use=document.createElementNS(ns,'use');
+  use.setAttribute('href','#i-'+name);
+  svg.append(use);
+  return svg;
+}
+document.querySelectorAll('[data-icon]').forEach(el=>el.prepend(icon(el.dataset.icon)));
+function pressed(a,b,first){
+  $(a).setAttribute('aria-pressed',String(first));
+  $(b).setAttribute('aria-pressed',String(!first));
+}
+let noticeTimer;
+function notify(message,bad=false) {
+  clearTimeout(noticeTimer);
+  set('notice',message);
+  $('notice').classList.toggle('bad',bad);
+  show('notice',true);
+  noticeTimer=setTimeout(()=>show('notice',false),bad?6000:3100);
+}
+function report(id,message=''){
+  set(id,message);
+  show(id,Boolean(message));
+}
+function confirmAction(title,detail,action,done){
+  set('confirmTitle',title); set('confirmText',detail); set('okConfirm',action);
+  $('okConfirm').onclick=()=>{ $('confirm').close(); done(); };
+  $('confirm').showModal();
+}
+$('cancelConfirm').onclick=()=>$('confirm').close();
+$('help').onclick=$('how').onclick=()=>$('guide').showModal();
+document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+
+let items=[],deleted=[],editing=null,demo=false,dirty=false;
+let manualMode=false,rawMode=false,submitted=false,plain=false;
+let currentFile=null,lines=null,fileProblem='',page=0,anchor=null;
+let reusedLocation=null;
+const pageSize=200;
+const fields=['url','repo','sha','path','start','end','reason','suggestion'];
+
+function mode(isManual) {
+  manualMode=isManual;
+  pressed('urlMode','manualMode',!isManual);
+  show('manualFields',isManual);
+  show('urlFields',!isManual);
+}
+function target(){
+  if(!manualMode) return parseLink(value('url'));
+  if(currentFile && !lines) throw Object.assign(new Error(fileProblem||'文件还在读取，请稍候。'),{field:'pick'});
+  return manual({repo:value('repo'),sha:value('sha'),path:value('path'),
+    start:value('start'),end:value('end'),plain},lines?.length);
+}
+function switchMode(next){
+  if(next===manualMode) return;
+  let previous;
+  try {previous=target();} catch { /* Preserve incomplete input in its own tab. */ }
+  if(previous && next) {
+    // Keep a loaded local source only if the link still names the same file and revision.
+    if(currentFile){
+      try{
+        const local=manual({repo:value('repo'),sha:value('sha'),path:value('path'),start:'',end:''});
+        if(['repo','sha','path'].some(key=>local[key]!==previous[key])) detachFile();
+      }catch{detachFile();}
+    }
+    for(const key of ['repo','sha','path','start','end']) $(key).value=previous[key]??'';
+    plain=previous.plain;
+    anchor=null;
+    markLines();
+  } else if(previous && !next) {
+    $('url').value=link(previous);
+  }
+  mode(next);
+  submitted=false;
+  update();
+}
+$('manualMode').onclick=()=>switchMode(true);
+$('urlMode').onclick=()=>switchMode(false);
+function view(isRaw) {
+  rawMode=isRaw;
+  pressed('previewMode','rawMode',!isRaw);
+  update();
+}
+$('previewMode').onclick=()=>view(false);
+$('rawMode').onclick=()=>view(true);
+
+function markLines(){
+  const first=Number(value('start')),last=Number(value('end'))||first;
+  for(const row of $('code').children){
+    const n=Number(row.dataset.line);
+    row.setAttribute('aria-pressed',String(first>0 && n>=first && n<=last));
+  }
+  const valid=first>0 && Number.isSafeInteger(first) && Number.isSafeInteger(last) && last>=first;
+  set('selection',valid ? '已选 '+lineLabel({start:first,end:last})+'，共 '+(last-first+1)+' 行。' : '行号都留空时，将指向整个文件。');
+}
+function clearLines() {
+  anchor=null;
+  $('start').value=$('end').value='';
+  markLines();
+}
+function renderFile(){
+  $('code').replaceChildren();
+  show('viewer',Boolean(lines));
+  show('fileBar',Boolean(currentFile));
+  set('fileName',currentFile?currentFile.name+(lines?' · '+lines.length+' 行':''):'');
+  report('fileError',fileProblem);
+  if(!lines) return;
+  const fragment=document.createDocumentFragment();
+  const from=page*pageSize;
+  for(let i=from;i<Math.min(from+pageSize,lines.length);i++){
+    const row=node('button');
+    row.dataset.line=i+1;
+    row.tabIndex=i===from?0:-1;
+    row.append(node('span',i+1),document.createTextNode(lines[i]));
+    row.setAttribute('aria-label','第 '+(i+1)+' 行 '+lines[i].slice(0,160));
+    fragment.append(row);
+  }
+  $('code').append(fragment);
+  $('code').scrollTop=0;
+  $('code').scrollLeft=0;
+  show('pages',lines.length>pageSize);
+  set('pageNum',(page+1)+' / '+Math.ceil(lines.length/pageSize));
+  $('previousPage').disabled=page===0;
+  $('nextPage').disabled=from+pageSize>=lines.length;
+  markLines();
+}
+$('code').onfocusin=event=>{
+  const row=event.target.closest('button');
+  if(row){
+    const prev=$('code').querySelector('button[tabindex="0"]');
+    if(prev) prev.tabIndex=-1;
+    row.tabIndex=0;
+  }
+};
+$('code').onkeydown=event=>{
+  const row=event.target.closest('button');
+  if(!row) return;
+  const dest={ArrowUp:row.previousElementSibling,ArrowDown:row.nextElementSibling,
+    Home:$('code').firstElementChild,End:$('code').lastElementChild};
+  if(Object.hasOwn(dest,event.key)){
+    event.preventDefault();
+    dest[event.key]?.focus();
+  }
+};
+$('code').onclick=event=>{
+  const row=event.target.closest('button');
+  if(!row) return;
+  const n=Number(row.dataset.line);
+  const prior=event.shiftKey?Number(value('start'))||anchor:anchor;
+  if(prior){
+    $('start').value=Math.min(n,prior);
+    $('end').value=Math.max(n,prior);
+    anchor=null;
+  }else{
+    $('start').value=n;
+    $('end').value='';
+    anchor=n;
+  }
+  markLines();
+  update();
+};
+$('clearRange').onclick=()=>{clearLines();update();};
+$('previousPage').onclick=()=>{page--;renderFile();};
+$('nextPage').onclick=()=>{page++;renderFile();};
+function detachFile(){
+  currentFile=null;lines=null;fileProblem='';page=0;anchor=null;
+  $('source').value='';
+  renderFile();
+}
+$('removeFile').onclick=()=>{detachFile();update();};
+async function loadFile(file,replaceName) {
+  reusedLocation=null;
+  const encoding=value('encoding');
+  const oldName=currentFile?.name;
+  currentFile=file;
+  fileProblem='';lines=null;page=0;
+  clearLines();
+  if(replaceName) {
+    const oldPath=value('path').replaceAll('\\','/');
+    if(!oldPath || oldPath===oldName || oldPath.split('/').at(-1)!==file.name) $('path').value=file.name;
+    plain=false;
+  }
+  renderFile();
+  update();
+  try {
+    if(file.size>FILE_LIMIT) throw new Error('文件超过 2 MiB。可移除文件后直接填写行号。');
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    if(currentFile!==file || value('encoding')!==encoding) return;
+    lines=readLines(bytes,encoding);
+  }catch(e){
+    if(currentFile!==file || value('encoding')!==encoding) return;
+    fileProblem=e instanceof DOMException?'文件无法读取，请重新选择。':e.message;
+  }
+  renderFile();
+  update();
+}
+$('pick').onclick=()=>$('source').click();
+$('source').onchange=()=>{
+  const file=$('source').files[0];
+  if(file) loadFile(file,true);
+  $('source').value='';
+};
+$('encoding').onchange=()=>{if(currentFile) loadFile(currentFile,false);};
+
+function resetEditor(keepLocal=false){
+  editing=null;
+  submitted=false;
+  $('reason').value=$('suggestion').value=$('url').value='';
+  clearLines();
+  // Retain location for another range, without treating this as unfinished work.
+  reusedLocation=keepLocal?editorSnapshot():null;
+  if(!keepLocal){
+    detachFile();
+    $('repo').value=$('sha').value=$('path').value='';
+    $('encoding').value='auto';
+    plain=false;
+  }
+  set('editorTitle','新增批注');
+  $('reset').replaceChildren(icon('undo'),'重置');
+  $('add').replaceChildren(icon('plus'),'加入草稿');
+}
+function edit(item){
+  const begin=()=>{
+    resetEditor();
+    editing=item;
+    mode(false);
+    $('url').value=link(item);
+    $('reason').value=item.reason;
+    $('suggestion').value=item.suggestion;
+    set('editorTitle','编辑第 '+(items.indexOf(item)+1)+' 处');
+    $('reset').replaceChildren(icon('close'),'取消编辑');
+    $('add').replaceChildren(icon('save'),'保存修改');
+    update();
+    $('reason').focus({preventScroll:true});
+    $('editorTitle').scrollIntoView({block:'center'});
+  };
+  if(hasInput() && editorSnapshot()!==reusedLocation) confirmAction('改为编辑这条批注？','当前输入和选行将被替换，已加入的批注会保留。','继续编辑',begin);
+  else begin();
+}
+function editorSnapshot(){
+  return JSON.stringify(fields.map(value));
+}
+function hasInput(){
+  return fields.some(key=>value(key)!=='') || Boolean(currentFile);
+}
+$('reset').onclick=()=>{
+  const clear=()=>{resetEditor();update();};
+  if(editing){mode(false);clear();}
+  else if(hasInput()) confirmAction('清空正在填写的内容？','将清空输入和选行，已加入的批注不受影响。','清空输入',clear);
+  else clear();
+};
+function commitNote(){
+  submitted=true;
+  const candidate=update();
+  if(!candidate){
+    const bad=document.querySelector('#editor [aria-invalid=true]');
+    bad?.focus();
+    if(bad) bad.scrollIntoView({block:'center'});
+    return;
+  }
+  const wasEditing=Boolean(editing);
+  if(wasEditing) items[items.indexOf(editing)]=candidate;
+  else items.push(candidate);
+  dirty=true;
+  resetEditor(manualMode&&!wasEditing);
+  view(false);
+  if(!wasEditing) $('list').scrollTop=$('list').scrollHeight;
+  notify((wasEditing?'修改已应用':'已加入草稿')+'，共 '+items.length+' 处。');
+  if(matchMedia('(max-width:950px)').matches) $('draftTitle').scrollIntoView({block:'center'});
+}
+$('add').onclick=commitNote;
+function move(item,offset){
+  const pos=items.indexOf(item);
+  items.splice(pos,1);
+  items.splice(pos+offset,0,item);
+  dirty=true;update();
+  const row=$('list').children[pos+offset];
+  row?.querySelector('button[aria-label="编辑"]')?.focus();
+  notify('已移至第 '+(pos+offset+1)+' 处。');
+}
+function remove(item){
+  const pos=items.indexOf(item);
+  deleted.push({item,pos});
+  if(deleted.length>MAX_ITEMS) deleted.shift();
+  items.splice(pos,1);
+  dirty=true;update();
+  $('undo').focus({preventScroll:true});
+  notify('已删除 1 处，可在草稿上方撤销。');
+}
+$('undo').onclick=()=>{
+  const last=deleted.pop();
+  items.splice(last.pos,0,last.item);dirty=true;update();
+  notify('已恢复批注。');
+};
+function actionButton(text,symbol,callback,disabled=false,compact=false){
+  const btn=node('button');
+  btn.append(icon(symbol));
+  if(!compact) btn.append(text);
+  btn.title=text;
+  btn.setAttribute('aria-label',text);
+  btn.onclick=callback;
+  btn.disabled=disabled;
+  return btn;
+}
+function article(item,index,live){
+  const card=node('article',null,live?'live':'');
+  const top=node('div',null,'itemTop');
+  top.append(node('span',index+1,'badge'),node('strong',item.path),node('span',lineLabel(item),'sub'));
+  const meta=node('div',item.repo+'  ·  '+item.sha.slice(0,10),'meta');
+  meta.title=link(item);
+  card.append(top,meta);
+  for(const [title,body] of [['原因',item.reason],['建议',item.suggestion]]) {
+    if(!body) continue;
+    const p=node('p');
+    p.append(node('b',title),document.createTextNode(body));
+    card.append(p);
+  }
+  if(!live){
+    const locked=Boolean(editing);
+    const ops=node('div',null,'ops');
+    const del=actionButton('删除','delete',()=>remove(item),locked);
+    del.className='remove';
+    ops.append(
+      actionButton('上移','up',()=>move(item,-1),locked||index===0,true),
+      actionButton('下移','down',()=>move(item,1),locked||index===items.length-1,true),
+      actionButton('编辑','edit',()=>edit(item),locked),del);
+    card.append(ops);
+  } else card.append(node('p',editing?'修改预览':'待加入','sub'));
+  return card;
+}
+
+function preview(candidate){
+  const staged=items.slice();
+  if(candidate) {
+    if(editing) staged[items.indexOf(editing)]=candidate;
+    else staged.push(candidate);
+  }
+  const pending=Boolean(editing||value('reason').trim()||value('suggestion').trim());
+  const locked=!items.length||pending;
+  for(const id of ['copy','export','save']) $(id).disabled=locked;
+  show('empty',!staged.length);
+  show('raw',rawMode && staged.length);
+  show('list',!rawMode && staged.length);
+  set('count',items.length);
+  show('history',deleted.length);
+  set('deleted','可恢复 '+deleted.length+' 处');
+  $('undo').disabled=Boolean(editing)||items.length>=MAX_ITEMS;
+  show('pending',pending);
+  set('pending',candidate?(editing?'正在预览修改，请先保存修改或取消编辑。':'正在预览新批注，请先点“加入草稿”。'):
+    '当前输入尚未加入。请补全批注或清除输入后再导出。');
+  $('raw').value=rawMode && staged.length?markdown(staged):'';
+  if(rawMode) $('list').replaceChildren();
+  else {
+    const bottom=$('list').scrollHeight-$('list').scrollTop-$('list').clientHeight<18;
+    $('list').replaceChildren(...staged.map((item,i)=>article(item,i,item===candidate)));
+    if(candidate&&!editing&&bottom) $('list').scrollTop=$('list').scrollHeight;
+  }
+}
+function update(){
+  for(const field of [...fields,'pick']) $(field).removeAttribute('aria-invalid');
+  for(const id of ['linkError','manualError','noteError']) report(id);
+  show('resolved',false);
+  show('linkTip',true);
+  set('length',value('reason').length+' / 2000');
+  let location,candidate;
+  try{
+    location=target();
+    if(!manualMode){
+      show('resolved',true);
+      show('linkTip',false);
+      set('resolved',location.repo+' · '+lineLabel(location)+'\n'+location.path+'\n提交 '+location.sha+'（仅核对格式）');
+    }
+  }catch(e){
+    if(submitted || (!manualMode && value('url').trim())) {
+      report(manualMode?'manualError':'linkError',e.message);
+      $(manualMode?e.field||'path':'url').setAttribute('aria-invalid','true');
+    }
+  }
+  if(location && (submitted || value('reason').trim())){
+    try{
+      if(!editing && items.length>=MAX_ITEMS) throw new Error('已达到 60 处，请先保存，再新建另一份草稿。');
+      candidate=prepare({...location,reason:value('reason'),suggestion:value('suggestion')});
+    }catch(e){
+      report('noteError',e.message);
+      $(e.field||'reason').setAttribute('aria-invalid','true');
+    }
+  }
+  preview(candidate);
+  return candidate;
+}
+for(const key of fields) $(key).oninput=()=>{
+  if(key==='sha'&&!value('repo').trim()) $('repo').value=inferRepo(value('sha'));
+  if(key==='start'||key==='end'){anchor=null;markLines();}
+  if(key==='path') plain=false;
+  update();
+};
+
+function replaceDraft(next,isDemo,question,success){
+  const apply=()=>{
+    items=next;
+    deleted=[];demo=isDemo;dirty=false;
+    resetEditor();
+    mode(false);
+    show('demoHint',demo);
+    view(false);
+    notify(success);
+    if(next.length && matchMedia('(max-width:950px)').matches) $('draftTitle').scrollIntoView({block:'center'});
+  };
+  if(items.length||hasInput()||deleted.length) {
+    confirmAction(question,'当前 '+items.length+' 处批注、未加入的输入和撤销记录会被替换。若需保留，请取消并先保存草稿。','确认替换',apply);
+  }else apply();
+}
+$('new').onclick=()=>replaceDraft([],false,'新建空白草稿？','已新建空白草稿。');
+$('demo').onclick=()=>{
+  const base='https://github.com/github/codeql/blob/b212af08a6cffbb434f3c8a2795a579e092792fd/';
+  replaceDraft([
+    {...parseLink(base+'README.md?plain=1#L5-L8'),reason:'示例：学习文档已经迁移，这里的入门链接可能仍指向旧站。',suggestion:'同步更新链接，并确认新地址能打开。'},
+    {...parseLink(base+'CONTRIBUTING.md?plain=1#L4'),reason:'示例：贡献指南里也有同一份文档的入口。',suggestion:'请一并核对，避免两处说明不一致。'}
+  ],true,'载入示例草稿？','已载入 2 处示例，可尝试编辑或调整顺序。');
+};
+function download(name,text,type){
+  const blob=new Blob([text],{type:type+';charset=utf-8'});
+  const href=URL.createObjectURL(blob);
+  const a=node('a');
+  a.href=href;
+  a.download=name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(href),30000);
+  notify('已请求下载 '+name+'，请查看浏览器下载记录。');
+}
+$('save').onclick=()=>{
+  download('ReviewNote.reviewnote.json',serialize(items),'application/json');
+  dirty=false;
+};
+$('export').onclick=()=>download('ReviewNote.md',markdown(items),'text/markdown');
+$('copyDialog').onclose=()=>{ $('copyText').value=''; };
+$('copy').onclick=async()=>{
+  const text=markdown(items);
+  try{
+    await navigator.clipboard.writeText(text);
+    notify('已复制 Markdown，请在 GitHub 评论框粘贴并预览。');
+  }catch{
+    $('copyText').value=text;
+    $('copyDialog').showModal();
+    $('copyText').focus();
+    $('copyText').select();
+  }
+};
+$('import').onclick=()=>$('importFile').click();
+$('importFile').onchange=async()=>{
+  const file=$('importFile').files[0];
+  $('importFile').value='';
+  if(!file) return;
+  try{
+    if(file.size>DRAFT_LIMIT) throw new Error('文件超过 4 MiB，请检查是否为草稿。');
+    const data=deserialize(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+    replaceDraft(data,false,'导入 '+data.length+' 处批注？','已导入 '+data.length+' 处批注。');
+  }catch(e){
+    const reason=e instanceof TypeError||e instanceof DOMException?'请检查是否为 UTF-8 草稿文件。':e.message;
+    notify('导入失败，原草稿未变。'+reason,true);
+  }
+};
+window.addEventListener('beforeunload',event=>{
+  if(dirty||editing||value('reason')||value('suggestion')){
+    event.preventDefault();
+    event.returnValue=true;
+  }
+});
+update();
+</script>
+</body>
+</html>

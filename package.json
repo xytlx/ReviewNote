@@ -1,0 +1,15 @@
+{
+  "name": "reviewnote",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Local Markdown review notes for missed files in GitHub pull requests",
+  "license": "MIT",
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/core.test.mjs",
+    "check": "node scripts/build.mjs --check && node --test test/core.test.mjs",
+    "browser": "node scripts/browser.cjs"
+  }
+}

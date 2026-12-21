@@ -1,0 +1,9 @@
+/.qa/
+node_modules/
+__pycache__/
+*.reviewnote.json
+*.zip
+*.log
+.env*
+Thumbs.db
+.DS_Store
