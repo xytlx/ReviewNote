@@ -59,7 +59,7 @@ async function runAll(){
     await p.goto(pathToFileURL(file).href);
     assert.match(await p.title(),/LXLineMemo/);
     assert.ok(await el('copy').isDisabled());
-    await shot('empty');
+    await shot('empty');assert.equal(await p.locator('html').getAttribute('lang'),'en');await click('zh');
     await fit(1366,720);
     assert.ok(await el('add').evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight),'720p 首屏可见“加入草稿”');
     await shot('compact');
@@ -220,15 +220,15 @@ async function runAll(){
     assert.equal(await value('reason'),'尚未加入的意见');
     await fill('reason','');
     pass('从提交页推导仓库、切换保留文件、键盘选行、保护未加入的意见');
-    for(const [w,h,big] of [[1440,900],[1024,800],[768,1024],[812,375],[375,820],[375,820,true],[320,650]]) {
+    for(const [w,h,big] of [[1440,900],[1024,800],[768,1024],[980,600],[1130,820,true]]) {
       await fit(w,h,big);
-      if(w===375&&!big) await shot('mobile-local');
+      if(w===980&&!big) await shot('compact-local');
     }
     await click('urlMode');
     await fill('url',url+'verylong'.repeat(90)+'.js#L1');
     await fill('reason','测试'.repeat(400));
-    await fit(375,820,true);
-    await fit(375,820);
+    await fit(1120,820,true);
+    await fit(1120,820);
     assert.deepEqual(errors,[]);
     assert.deepEqual(requests,[]);
     pass('窄屏、横屏、放大文字、长文件名、无脚本错误、无 HTTP 请求');

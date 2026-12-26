@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
@@ -225,17 +225,55 @@ dialog .actions button{min-height:44px}
   .iconBtn,.ops button{min-width:44px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.lx-languages{display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:3px;border-radius:10px;background:var(--langBg,#e9efed);border:1px solid var(--langLine,transparent)}
+.lx-languages button:is(#en,#zh){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-width:0;min-height:31px;height:auto;width:auto;cursor:pointer;line-height:1.4;font-size:13px;letter-spacing:0;font-weight:600;border-radius:7px;color:var(--langText,#34564c);background:none;border:1px solid transparent;box-shadow:none;padding:5px 11px;transition:background-color .15s}
+.lx-languages button:is(#en,#zh):hover{background:color-mix(in srgb,var(--langText,#34564c) 9%, transparent)}
+.lx-languages button:is(#en,#zh)[aria-pressed=true]{color:var(--langActive,#134535);background:var(--langSelect,white);box-shadow:0 1px 4px #122f371c,0 0 0 1px #122f3709}
+.lx-languages button:is(#en,#zh):focus-visible{outline:3px solid var(--langFocus,#357dc6);outline-offset:2px}
+@media(forced-colors:active){.lx-languages button:is(#en,#zh)[aria-pressed=true]{border-color:ButtonText;text-decoration:underline}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+:root{--bg:#f2f4f9;--ink:#182338;--secondary:#334767;--quiet:#52637f;--teal:#244e9c;--deep:#153570;--mint:#e8efff;--line:#dbe2ee;--control:#aab8cf;--subtle:#eef1f8;--langText:#385173;--langActive:#183e87;--langBg:#e9effb}
+body{background:linear-gradient(180deg,#f8fbff,#f0f3fa);min-height:100vh}
+.bar{min-height:69px;gap:14px}
+.intro{padding:24px 0 20px}
+.intro h1{font-size:1.77rem;letter-spacing:-.035em;line-height:1.1}
+.intro p{color:var(--secondary);font-size:.96rem;line-height:1.5}
+.intro>div:first-child{max-width:68%}
+.mint,.badge{background:#e8efff;border-color:#cbdaf5}
+.mint:hover:enabled{background:#dbe8ff}
+.card{box-shadow:0 5px 19px #1c2f5e06,0 1px 3px #1c2f5e08;border-radius:15px}
+.cardHead{padding:13px 22px;min-height:67px;border-color:var(--line)}
+.cardHead .tile{border-radius:8px}
+.draft .cardHead .tile{background:#ffe6d8;color:#973d1a}
+.draft{overflow:hidden}
+#empty{background:linear-gradient(180deg,#f6f9ff99,#fff),repeating-linear-gradient(180deg,transparent 0 29px,#e7edf8 29px 30px)}
+#empty svg{width:min(267px,89%)}
+#code,#raw{background:#17284b;color:#f2f6ff}
+#code button span{background:#2f4166;color:#e8efff}
+#code button[aria-pressed=true],#code button[aria-pressed=true] span{background:#ffdeca;color:#903508}
+#code button:hover{background:#335382;color:#fff}
+#list article{border-radius:9px;border-left:3px solid #dd8064}
+article.live{background:#f0f5ff}
+.meta{color:#354c7b;font-weight:500}
+#url{font: .86rem/1.6 var(--mono);border-radius:8px;background:#fafbfe}
+#url::placeholder{color:#63718a}
+.dark{background:#1e3159}
+#demoHint{border-radius:10px;margin-bottom:12px}
+@media(max-width:1150px){.brandSub{display:none}.intro>div:first-child{max-width:59%}.columns{gap:16px}.cardHead{padding:12px 15px}.bar{gap:10px}}
+@media(max-width:900px){.intro>div:first-child{max-width:100%}.wrap{width:94%}.bar{padding-block:12px}}
 </style>
 </head>
-<body>
-<noscript>请用启用了 JavaScript 的现代浏览器打开 LXLineMemo.html。</noscript>
+<body data-workspace="LXLineMemo">
+<noscript>Open this file in a browser with JavaScript enabled. 请用启用了 JavaScript 的现代浏览器打开 LXLineMemo.html。</noscript>
 <a class="skip" href="#main">跳到批注编辑区</a>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
   <symbol id="i-logo" viewBox="0 0 40 40">
-    <rect width="40" height="40" rx="12" fill="#087869"/>
+    <rect width="40" height="40" rx="12" fill="#274c91"/>
     <path d="M10 11a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-8l-6 5v-5h-2a2 2 0 0 1-2-2Z" fill="none" stroke="white" stroke-width="2.2" stroke-linejoin="round"/>
     <path d="M15 15h10m-10 5h5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="29" cy="26" r="5.2" stroke="#087869" stroke-width="2.4" fill="#ffb65c"/>
+    <circle cx="29" cy="26" r="5.2" stroke="#274c91" stroke-width="2.4" fill="#ff906d"/>
   </symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M4 5 12 2l8 3v6q0 7-8 11-8-4-8-11zM8.5 11.5l2.5 2.6L16 9"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
@@ -258,10 +296,10 @@ dialog .actions button{min-height:44px}
 </svg>
 <header>
   <div class="wrap bar">
-    <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>Review<b>Note</b></span></div>
+    <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>LXLine<b>Memo</b></span></div>
     <span class="brandSub">GitHub 审阅助手</span>
     <span class="offline" data-icon="shield">离线运行</span>
-    <nav aria-label="草稿文件与帮助">
+    <div class="lx-languages" role="group" aria-label="Language" ><button type="button" id="en" lang="en" aria-pressed="true">English</button><button type="button" id="zh" lang="zh-CN" aria-pressed="false">简体中文</button></div><nav aria-label="草稿文件与帮助">
       <button id="import" data-icon="import" title="从 JSON 文件继续编辑">导入草稿</button>
       <input type="file" id="importFile" hidden accept=".json,application/json" aria-label="选择 JSON 草稿">
       <button id="save" data-icon="save" disabled title="下载可继续编辑的 JSON 文件">保存草稿</button>
@@ -280,7 +318,7 @@ dialog .actions button{min-height:44px}
       <button id="new" class="outline" data-icon="new">新建草稿</button>
     </div>
   </div>
-  <div id="demoHint" class="hint" hidden>示例草稿 · 链接指向真实历史文件，批注为模拟内容。点“新建草稿”开始自己的审阅。</div>
+  <div id="demoHint" class="hint" hidden>示例草稿 · 链接和批注均为虚构内容。点“新建草稿”开始自己的审阅。</div>
   <div class="columns">
     <section class="card editor" aria-labelledby="editorTitle">
       <div class="cardHead">
@@ -363,22 +401,17 @@ dialog .actions button{min-height:44px}
       <div class="spread history" id="history" hidden><span id="deleted"></span><button id="undo" class="text" data-icon="undo">撤销删除</button></div>
       <p class="hint" id="pending" hidden></p>
       <div id="empty">
-        <svg viewBox="0 0 240 164" aria-hidden="true" fill="none">
-          <path d="M30 105c-8-26 12-67 53-74s64-17 96 3c25 16 39 46 25 78-10 23-68 36-101 30s-64-7-73-37Z" fill="#e5f5f0"/>
-          <g stroke-linecap="round" stroke-linejoin="round">
-            <path d="M51 91H36a15 15 0 1 0 0 30h28m101 12h32a19 19 0 0 0 19-19V72" stroke="#579a90" stroke-width="1.7" stroke-dasharray="3 6"/>
-            <rect x="54" y="40" width="99" height="105" rx="10" transform="rotate(-8 54 40)" fill="#b4e1d6" stroke="#58ad9c" stroke-width="1.6"/>
-            <path d="M74 31q0-10 10-10h63l25 25v82q0 10-10 10H84q-10 0-10-10Z" fill="#fff" stroke="#266157" stroke-width="2.4"/>
-            <path d="M147 22v16q0 8 8 8h16" stroke="#266157" stroke-width="2.3" fill="#daefe9"/>
-            <path d="M91 44h31" stroke="#0a8171" stroke-width="5"/>
-            <path d="M91 62h58m-58 33h58m-58 13h40m-40 12h28" stroke="#b7ceca" stroke-width="4"/>
-            <rect x="86" y="70" width="74" height="16" rx="4" fill="#ffedca"/>
-            <path d="M92 78h43" stroke="#db9239" stroke-width="3.5"/>
-            <path d="M150 65a8 8 0 0 1 8-8h36a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8h-19l-13 10V97h-4a8 8 0 0 1-8-8Z" fill="#087869" stroke="#075e54" stroke-width="2"/>
-            <path d="m165 77 8 7 13-14" stroke="#fff" stroke-width="3.5"/>
-            <path d="M41 41v13m-6-6h12m147-22v11m-5-5h10" stroke="#eb9e3d" stroke-width="3"/>
-            <circle cx="214" cy="60" r="3" fill="#5aa297"/><circle cx="45" cy="73" r="3" fill="#5aa297"/>
-          </g>
+        <svg viewBox="0 0 300 162" aria-hidden="true" fill="none">
+          <rect x="43" y="9" width="192" height="130" rx="12" fill="#d1def6" transform="rotate(-6 139 74)"/>
+          <rect x="40" y="17" width="200" height="124" rx="10" fill="#203767"/>
+          <path d="M41 45h198M74 46v94" stroke="#466298"/>
+          <g fill="#90addc"><circle cx="56" cy="31" r="3"/><circle cx="67" cy="31" r="3"/><circle cx="78" cy="31" r="3"/></g>
+          <rect x="41" y="77" width="198" height="17" fill="#526699"/>
+          <path d="M58 61h4m-4 12h4m-4 12h4m-4 12h4m-4 12h4m-4 12h4" stroke="#91a7d8" stroke-width="3" stroke-linecap="round"/>
+          <g stroke-linecap="round" stroke-width="4"><path d="M88 61h26m-13 12h54m-53 24h24m-38 12h34m-34 12h62" stroke="#b5cafd"/><path d="M127 61h40m-39 48h32" stroke="#83dfda"/><path d="M101 85h76" stroke="#ffd2a9"/></g>
+          <circle cx="60" cy="85" r="6" fill="#ff8b67"/>
+          <path d="M194 70a7 7 0 0 1 7-7h68a7 7 0 0 1 7 7v33a7 7 0 0 1-7 7h-50l-16 12v-12h-2a7 7 0 0 1-7-7Z" fill="#ffe3d4" stroke="#b85534" stroke-width="2"/>
+          <path d="M208 80h53m-53 12h28" stroke="#a44625" stroke-width="4" stroke-linecap="round"/>
         </svg>
         <h3>还没有批注</h3>
         <p>粘贴文件链接，写下漏改原因。<br>加入草稿后，可在这里调整顺序和内容。</p>
@@ -394,13 +427,13 @@ dialog .actions button{min-height:44px}
       </div>
     </section>
   </div>
-  <footer><span>本页不自动保存。关闭前请用“保存草稿”下载 JSON 文件。</span><span>LXLineMemo v0.1.2 · MIT</span></footer>
+  <footer><span>本页不自动保存。关闭前请用“保存草稿”下载 JSON 文件。</span><span>LXLineMemo v0.2.0 · MIT</span></footer>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="spread"><h2 id="guideTitle">怎样获取固定链接？</h2><button data-close data-icon="close" class="iconBtn" aria-label="关闭帮助"></button></div>
   <ol>
     <li>在 GitHub 打开这次审阅对应版本的文件。分支上的内容会变，直接复制地址可能让行号错位。</li>
-    <li>按 <kbd>Y</kbd>，看地址里的 <code>/blob/</code> 后是否变成 40 位提交号。如果快捷键无效，在行号旁的菜单选 <b>Copy permalink</b>。</li>
+    <li>按 <kbd>Y</kbd>，看地址里的 <code>/blob/</code> 后是否变成 40 位提交号。如果快捷键无效，在行号旁的菜单选 <b>Copy permalink</b>.</li>
     <li>点击行号可选一行，按住 <kbd>Shift</kbd> 再点末行可选一段。复制地址或使用 <b>Copy permalink</b>。Markdown 文件先切到源码视图。</li>
   </ol>
   <h3>本地选行与核对</h3>
@@ -422,11 +455,155 @@ dialog .actions button{min-height:44px}
 </dialog>
 <div id="notice" role="status" aria-live="polite" hidden></div>
 <script type="module">
+const lxKey='LXLineMemo.language';
+function firstLanguage() {
+  try { return localStorage.getItem(lxKey)==='zh-CN'?'zh-CN':'en' } catch { return 'en' }
+}
+function rememberLanguage(code) {
+  try { localStorage.setItem(lxKey,code) } catch { /* Storage is optional, including for local files. */ }
+}
+function updateSwitch(english) {
+  document.documentElement.lang=english?'en':'zh-CN';
+  document.getElementById('en').setAttribute('aria-pressed',String(english));
+  document.getElementById('zh').setAttribute('aria-pressed',String(!english));
+  document.querySelector('.lx-languages').setAttribute('aria-label',english?'Language':'语言');
+}
+
+// Bind only the initial page copy. User text, imported files and generated results are never traversed.
+const lxPage={
+  "LXLineMemo · GitHub 漏改文件批注助手": "LXLineMemo · Review notes",
+  "请用启用了 JavaScript 的现代浏览器打开 LXLineMemo.html。": "Open LXLineMemo.html in a modern browser with JavaScript enabled.",
+  "跳到批注编辑区": "Skip to note editor",
+  "GitHub 审阅助手": "GitHub reviews",
+  "离线运行": "Offline",
+  "草稿文件与帮助": "Drafts and help",
+  "从 JSON 文件继续编辑": "Continue from a saved JSON file",
+  "导入草稿": "Import draft",
+  "选择 JSON 草稿": "Select a JSON draft",
+  "下载可继续编辑的 JSON 文件": "Download editable JSON",
+  "保存草稿": "Save draft",
+  "使用帮助": "Help",
+  "漏改文件批注": "Review notes",
+  "标出这次改动遗漏的文件和行号，合成一条可粘贴到 GitHub 的审阅意见。": "Point to overlooked files and lines. Combine notes into one comment for GitHub.",
+  "试用示例": "Load example",
+  "新建草稿": "New draft",
+  "新增批注": "Add a note",
+  "重置": "Reset",
+  "定位文件的方式": "Locate a file",
+  "粘贴链接": "Paste link",
+  "本地选行 / 手填": "Local file or manual",
+  "GitHub 文件链接": "GitHub file link",
+  "怎样获取固定链接？": "How do I get a permalink?",
+  "https://github.com/所有者/仓库/blob/提交号/文件名#L12-L18": "https://github.com/owner/repository/blob/commit/file#L12-L18",
+  "在 GitHub 文件页按": "On a GitHub file page press",
+  "固定版本，再复制地址。可省略行号。": "to pin the version, then copy the URL. Lines are optional.",
+  "仓库": "Repository",
+  "所有者/仓库名，或粘贴仓库主页链接": "owner/repository or a repository URL",
+  "完整提交号": "Full commit ID",
+  "40 位提交号，或粘贴 GitHub 提交链接": "40 characters or a GitHub commit URL",
+  "选择本地文件": "Choose local file",
+  "打开本地文本文件": "Open local text file",
+  "本地文件编码": "Text encoding",
+  "自动 · UTF-8 / BOM": "Auto · UTF-8 / BOM",
+  "可选，限 2 MiB 以内的文本。文件内容只用于选行，不随草稿导出。": "Optional text file, up to 2 MiB. Used to select lines. Its contents stay out of the draft.",
+  "移除文件": "Remove file",
+  "点一行选单行，再点另一行选范围。也可用 ↑ ↓ 移动，按回车选行。": "Select a line, then a second for a range. Use the arrow keys and Enter for keyboard selection.",
+  "本地文件行号": "Local file lines",
+  "上一页": "Previous",
+  "下一页": "Next",
+  "仓库内路径": "Path in repository",
+  "例如 docs/使用说明.md": "e.g. docs/guide.md",
+  "请补全文件夹名，核对本地内容与提交版本一致。用原始文件名，空格直接填写。": "Include the folder. Verify that the file matches the commit. Keep spaces in the name.",
+  "起始行": "Start line",
+  "可选": "Optional",
+  "结束行": "End line",
+  "单行留空": "Blank for one line",
+  "清除行号": "Clear range",
+  "行号都留空时，将指向整个文件。": "Leave both blank for a link to the whole file.",
+  "漏改原因": "What was missed?",
+  "例如，接口参数改名后，使用文档还保留着旧名称。": "For example, the guide still uses the old parameter name.",
+  "修改建议": "Suggested change",
+  "选填": "Optional",
+  "例如，同步更新示例中的参数，并补充默认值。": "Update the example and include the new default.",
+  "加入草稿": "Add to draft",
+  "审阅草稿": "Review draft",
+  "草稿视图": "Draft view",
+  "预览": "Preview",
+  "撤销删除": "Undo deletion",
+  "还没有批注": "No notes yet",
+  "粘贴文件链接，写下漏改原因。": "Paste a file link and explain what needs attention.",
+  "加入草稿后，可在这里调整顺序和内容。": "Add a note here to edit it or change its order.",
+  "Markdown 源码": "Markdown source",
+  "导出 .md": "Export .md",
+  "复制 Markdown": "Copy Markdown",
+  "只生成普通评论草稿，不会自动发送或创建行内审阅线程。": "Only a comment draft. You choose when and where to post it.",
+  "本页不自动保存。关闭前请用“保存草稿”下载 JSON 文件。": "No autosave. Save a JSON draft before closing.",
+  "关闭帮助": "Close help",
+  "在 GitHub 打开这次审阅对应版本的文件。分支上的内容会变，直接复制地址可能让行号错位。": "Open the file at the version being reviewed. Branch contents can change and shift line numbers.",
+  "按": "Press",
+  "，看地址里的": ". Check for a 40-character commit ID after",
+  "后是否变成 40 位提交号。如果快捷键无效，在行号旁的菜单选": ". If the shortcut fails, use the menu beside a line number and select",
+  "点击行号可选一行，按住": "Click a line number. To select a range hold",
+  "再点末行可选一段。复制地址或使用": "and click the last line. Copy the address or choose",
+  "。Markdown 文件先切到源码视图。": ". For Markdown, switch to source view first.",
+  "本地选行与核对": "Verify a local selection",
+  "可粘贴仓库主页和提交链接，选择同一版本的文本文件。浏览器只提供文件名，需自行补全仓库内的目录。离线只检查格式，无法确认仓库、提交、文件和行号是否真实匹配。": "Paste the repository and commit URLs. Choose the matching file and complete its path. The offline check verifies formatting only. Verify the repository, commit, path and lines yourself.",
+  "怎样交给对方？": "How do I share my review?",
+  "逐条加入草稿，复制 Markdown 后粘贴到 GitHub 的普通评论框。请在 GitHub 预览，检查链接、提及和敏感信息，再自行决定是否发送。批注按普通文本处理，本站不连接 GitHub，不需要令牌。": "Copy the Markdown into a regular comment. Preview links, mentions and sensitive text on GitHub before posting. The app needs no connection or token.",
+  "“保存草稿”下载可再次导入的 JSON，包含路径、提交号和批注，不包含本地文件内容。“导出 .md”适合阅读或粘贴。两种文件均为明文。": "Save draft downloads editable JSON containing paths, commit IDs and notes. Local file contents are excluded. Export .md produces a readable comment. Both formats are plain text.",
+  "知道了": "Got it",
+  "替换当前草稿？": "Replace this draft?",
+  "取消": "Cancel",
+  "确认替换": "Replace draft",
+  "请手动复制": "Copy manually",
+  "浏览器限制了自动复制。已选中全文，请按 Ctrl+C（Mac 用 ⌘C），或长按后选择复制。": "Automatic copy was blocked. Press Ctrl+C or Command+C to copy the selected text.",
+  "待复制的 Markdown": "Markdown to copy",
+  "关闭": "Close",
+  "示例草稿 · 链接和批注均为虚构内容。点“新建草稿”开始自己的审阅。": "Practice draft with fictional links and notes. Select New draft to start your review."
+};
+let lxEnglish=typeof document!=='undefined' && firstLanguage()==='en';
+export function lx(english,chinese) { return lxEnglish?english:chinese }
+export function lxInstall(onChange) {
+  const setters=[];
+  function bind(value,put) {
+    const key=value.trim();
+    if (!Object.hasOwn(lxPage,key)) return;
+    const target=value.replace(key,()=>lxPage[key]);
+    setters.push(()=>put(lx(target,value)));
+  }
+  const tree=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node=tree.nextNode())) {
+    const ref=node;
+    if (!ref.parentElement.closest('svg,script,style,code,pre,textarea,[contenteditable],.lx-languages'))
+      bind(ref.data,v=>ref.data=v);
+  }
+  for (const el of document.querySelectorAll('[title],[aria-label],[placeholder],[alt],[label],[aria-description],[data-tip],[data-title]')) {
+    for(const key of ['title','aria-label','placeholder','alt','label','aria-description','data-tip','data-title']) {
+      if (el.hasAttribute(key)) bind(el.getAttribute(key),v=>el.setAttribute(key,v));
+    }
+  }
+  function apply() {
+    updateSwitch(lxEnglish);
+    for(const set of setters) set();
+  }
+  apply();
+  for (const id of ['en','zh']) {
+    document.getElementById(id).addEventListener('click',()=>{
+      if (lxEnglish===(id==='en')) return;
+      lxEnglish=id==='en';
+      rememberLanguage(lx('en','zh-CN'));
+      apply();
+      onChange();
+    });
+  }
+}
+
 export const FILE_LIMIT = 2 * 1024 * 1024;
 export const DRAFT_LIMIT = 4 * 1024 * 1024;
 export const MAX_ITEMS = 60;
 const control = /[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u;
-const shaHint = '需要完整的 40 位提交号。请回到 GitHub 文件页，按 Y 后重新复制链接。分支、标签和短提交号无法在离线时确认。';
+const shaHint =()=> lx("Use a full 40-character commit ID. Press Y on the GitHub file page and copy the address. Offline checks cannot resolve branches, tags or short IDs.","需要完整的 40 位提交号。请回到 GitHub 文件页，按 Y 后重新复制链接。分支、标签和短提交号无法在离线时确认。");
 
 function requireValue(ok, message, field) {
   if (!ok) throw Object.assign(new Error(message), {field});
@@ -435,7 +612,7 @@ function requireValue(ok, message, field) {
 function repository(raw) {
   const name = raw.trim().replace(/^https:\/\/github\.com\//i,'').replace(/\/$/,'').replace(/\.git$/i,'');
   requireValue(/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?\/[a-z\d._-]{1,100}$/i.test(name)
-    && !/\/\.{1,2}$/.test(name), '请填入“所有者/仓库名”或完整的 GitHub 仓库主页链接。','repo');
+    && !/\/\.{1,2}$/.test(name), lx("Enter owner/repository or a GitHub repository URL.","请填入“所有者/仓库名”或完整的 GitHub 仓库主页链接。"),'repo');
   return name;
 }
 
@@ -449,29 +626,29 @@ export function inferRepo(raw) {
 function commit(raw, repo) {
   const text = raw.trim();
   const match = commitURL.exec(text);
-  if (match) requireValue(match[1].toLowerCase() === repo.toLowerCase(), '提交链接与所填仓库不一致，请核对。','sha');
+  if (match) requireValue(match[1].toLowerCase() === repo.toLowerCase(), lx("Commit link and repository do not match.","提交链接与所填仓库不一致，请核对。"),'sha');
   const sha = (match?.[2] || text).toLowerCase();
-  requireValue(/^[a-f\d]{40}$/.test(sha) && !/^0+$/.test(sha), shaHint,'sha');
+  requireValue(/^[a-f\d]{40}$/.test(sha) && !/^0+$/.test(sha), shaHint(),'sha');
   return sha;
 }
 
 function validatePath(path) {
   requireValue(path.trim() && path.length<=1024 && !control.test(path) && !/^[a-z]:|\\/i.test(path)
     && !path.split('/').some(part => ['', '.', '..'].includes(part)),
-    '请填写仓库内的相对路径，例如 src/目录/文件名。不要带盘符、空目录、.. 或控制字符。最长 1024 字符。','path');
+    lx("Use a relative path such as src/sample.txt. Avoid drive letters, empty parts, .. and control characters. Maximum 1,024 characters.","请填写仓库内的相对路径，例如 src/目录/文件名。不要带盘符、空目录、.. 或控制字符。最长 1024 字符。"),'path');
   return path;
 }
 
 function range(first, last, total) {
   if (!first && !last) return {start:null,end:null};
   const read = (value,field) => {
-    requireValue(/^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)), '行号应是从 1 开始的整数，单行只填起始行。',field);
-    requireValue(total == null || Number(value)<=total, '行号超出本地文件范围，请按实际行数填写。',field);
+    requireValue(/^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)), lx("Start at line 1 or higher. Leave the end blank for one line.","行号应是从 1 开始的整数，单行只填起始行。"),field);
+    requireValue(total == null || Number(value)<=total, lx("Outside the file. Check the line count.","行号超出本地文件范围，请按实际行数填写。"),field);
     return Number(value);
   };
   const start = read(first,'start');
   const end = last ? read(last,'end') : start;
-  requireValue(end>=start,'结束行不能小于起始行，请交换两个行号。','end');
+  requireValue(end>=start,lx("The last line must follow or equal the first.","结束行不能小于起始行，请交换两个行号。"),'end');
   return {start,end};
 }
 
@@ -488,10 +665,10 @@ export function parseLink(raw) {
   const text = raw.trim();
   const parts = /^https:\/\/github\.com\/([^/?#]+\/[^/?#]+)\/blob\/([^/?#]+)\/([^?#]+)(\?[^#]*)?(#.*)?$/i.exec(text);
   requireValue(parts && text.split('/')[5]==='blob' && !control.test(text) && text.length<16000,
-    '请粘贴以 https://github.com/ 开头、包含 /blob/ 的文件链接。请勿粘贴 PR 或目录地址。','url');
+    lx("Paste an https://github.com/ file link containing /blob/. Open the file first.","请粘贴以 https://github.com/ 开头、包含 /blob/ 的文件链接。请勿粘贴 PR 或目录地址。"),'url');
   const [,repo,sha,pathname,query,anchor] = parts;
-  requireValue(sha.trim()===sha,shaHint,'url');
-  requireValue(!query || query==='?plain=1','只支持 ?plain=1 参数。请从文件页重新复制固定链接。','url');
+  requireValue(sha.trim()===sha,shaHint(),'url');
+  requireValue(!query || query==='?plain=1',lx("Only ?plain=1 is supported. Copy the permalink again.","只支持 ?plain=1 参数。请从文件页重新复制固定链接。"),'url');
   let path;
   try {
     path=pathname.split('/').map(segment=>{
@@ -500,11 +677,11 @@ export function parseLink(raw) {
       return decoded;
     }).join('/');
   } catch {
-    throw Object.assign(new Error('路径编码有误。请重新复制原始链接，文件名中的 % 应写成 %25。'),{field:'url'});
+    throw Object.assign(new Error(lx("Invalid path encoding. Copy the address again. Use %25 for a literal percent sign.","路径编码有误。请重新复制原始链接，文件名中的 % 应写成 %25。")),{field:'url'});
   }
   const lines = anchor && /^#L(\d+)(?:-L(\d+))?$/.exec(anchor);
-  requireValue(!anchor || lines,'行号格式应为 #L8 或 #L8-L12。','url');
-  requireValue(repository(repo)===repo && !sha.includes(':'),'请检查仓库名称和提交号。','url');
+  requireValue(!anchor || lines,lx("Use a range such as #L8 or #L8-L12.","行号格式应为 #L8 或 #L8-L12。"),'url');
+  requireValue(repository(repo)===repo && !sha.includes(':'),lx("Check the repository and commit ID.","请检查仓库名称和提交号。"),'url');
   return manual({repo,sha,path,start:lines?.[1]||'',end:lines?.[2]||'',plain:Boolean(query)});
 }
 
@@ -516,11 +693,11 @@ export function link({repo,sha,path,start,end,plain}) {
   return 'https://github.com/'+repo+'/blob/'+sha+'/'+path.split('/').map(encoded).join('/')+(plain?'?plain=1':'')+hash;
 }
 export function lineLabel({start,end}) {
-  return start ? '第 '+start+(start!==end?'–'+end:'')+' 行' : '整个文件';
+  return start ? lx("Line ","第 ")+start+(start!==end?'–'+end:'')+lx(" lines"," 行") : lx("Whole file","整个文件");
 }
 
 export function readLines(bytes, encoding='auto') {
-  requireValue(bytes.length>0 && bytes.length<=FILE_LIMIT,'请选择非空文本文件，大小不超过 2 MiB。');
+  requireValue(bytes.length>0 && bytes.length<=FILE_LIMIT,lx("Choose a nonempty text file up to 2 MiB.","请选择非空文本文件，大小不超过 2 MiB。"));
   if (encoding==='auto') {
     if (bytes[0]===255 && bytes[1]===254) encoding='utf-16le';
     else if (bytes[0]===254 && bytes[1]===255) encoding='utf-16be';
@@ -530,34 +707,34 @@ export function readLines(bytes, encoding='auto') {
   try {
     value=new TextDecoder(encoding,{fatal:true}).decode(bytes);
   } catch {
-    throw new Error('无法按当前编码读取。请切换到 GB18030 或将文件另存为 UTF-8。');
+    throw new Error(lx("Unable to decode this text. Try GB18030 or save a UTF-8 copy.","无法按当前编码读取。请切换到 GB18030 或将文件另存为 UTF-8。"));
   }
-  requireValue(value && !/[\x00-\x08\x0e-\x1f]/.test(value),'文件为空或包含二进制数据，请换用文本文件。');
+  requireValue(value && !/[\x00-\x08\x0e-\x1f]/.test(value),lx("Choose a nonempty file containing text only.","文件为空或包含二进制数据，请换用文本文件。"));
   const lines=value.split(/\r\n?|\n/,20002);
   if (lines.at(-1)==='') lines.pop();
-  requireValue(lines.length<=20000,'文件超过 20,000 行，请直接填写行号或粘贴固定链接。');
+  requireValue(lines.length<=20000,lx("Over 20,000 lines. Enter line numbers or paste a permalink.","文件超过 20,000 行，请直接填写行号或粘贴固定链接。"));
   return lines;
 }
 
 export function prepare(item) {
   requireValue(item && ['repo','sha','path','reason','suggestion'].every(key=>typeof item[key]==='string') &&
     typeof item.plain==='boolean' && ((item.start===null && item.end===null) ||
-    (Number.isSafeInteger(item.start) && Number.isSafeInteger(item.end))), '条目字段缺失或类型错误。');
+    (Number.isSafeInteger(item.start) && Number.isSafeInteger(item.end))), lx("Missing or invalid draft fields.","条目字段缺失或类型错误。"));
   const target = manual({...item,start:String(item.start??''),end:String(item.end??'')});
-  requireValue(item.repo===target.repo && item.sha===target.sha && item.path===target.path,'条目的仓库、提交号或路径格式有误。');
+  requireValue(item.repo===target.repo && item.sha===target.sha && item.path===target.path,lx("Invalid repository, commit or path in the draft.","条目的仓库、提交号或路径格式有误。"));
   function clean(value,field) {
     const result = value.replace(/\r\n?/g,'\n').trim();
     requireValue(result.length<=2000 && !control.test(result.replace(/[\t\n]/g,'')),
-      '每栏最多 2,000 字符，请移除特殊控制字符。',field);
+      lx("Limit each field to 2,000 characters. Remove control characters.","每栏最多 2,000 字符，请移除特殊控制字符。"),field);
     return result;
   }
   const reason=clean(item.reason,'reason');
-  requireValue(reason,'写下漏改原因，让对方知道需要检查什么。','reason');
+  requireValue(reason,lx("Explain what needs attention.","写下漏改原因，让对方知道需要检查什么。"),'reason');
   return {...target,reason,suggestion:clean(item.suggestion,'suggestion')};
 }
 
 function checked(items) {
-  requireValue(Array.isArray(items) && items.length>0 && items.length<=MAX_ITEMS,'每份草稿需有 1 至 60 处批注。');
+  requireValue(Array.isArray(items) && items.length>0 && items.length<=MAX_ITEMS,lx("A draft requires 1 to 60 notes.","每份草稿需有 1 至 60 处批注。"));
   return items.map(prepare);
 }
 export function serialize(items) {
@@ -565,8 +742,8 @@ export function serialize(items) {
 }
 export function deserialize(text) {
   let data;
-  try { data = JSON.parse(text); } catch { throw new Error('无法读取 JSON，请选择用“保存草稿”下载的文件。'); }
-  requireValue(['ReviewNote','XytlxLineMemo','LXLineMemo'].includes(data?.format) && data.version===1,'请使用 LXLineMemo 保存的第 1 版 JSON 草稿。');
+  try { data = JSON.parse(text); } catch { throw new Error(lx("Invalid JSON. Select a file from Save draft.","无法读取 JSON，请选择用“保存草稿”下载的文件。")); }
+  requireValue(['ReviewNote','XytlxLineMemo','LXLineMemo'].includes(data?.format) && data.version===1,lx("Select a version 1 JSON draft saved by LXLineMemo.","请使用 LXLineMemo 保存的第 1 版 JSON 草稿。"));
   return checked(data.items);
 }
 
@@ -580,11 +757,11 @@ export function markdown(items) {
     const fence = String.fromCharCode(96).repeat(1+Math.max(0,...(label.match(/\x60+/g)||[]).map(x=>x.length)));
     const pad = label.endsWith(String.fromCharCode(96))?' ':'';
     const title = fence+pad+label+pad+fence+' · '+lineLabel(item);
-    const parts = ['- [ ] ['+title+']('+link(item)+')','**原因** '+literal(item.reason)];
-    if(item.suggestion) parts.push('**建议** '+literal(item.suggestion));
+    const parts = ['- [ ] ['+title+']('+link(item)+')',lx("**Issue** ","**原因** ")+literal(item.reason)];
+    if(item.suggestion) parts.push(lx("**Suggestion** ","**建议** ")+literal(item.suggestion));
     return parts.join('  \n  ');
   });
-  return '### 建议补充的修改\n\n'+lines.join('\n\n');
+  return lx("### Suggested follow-up changes\n\n","### 建议补充的修改\n\n")+lines.join('\n\n');
 }
 
 // Runs as an inline module after core.mjs in the portable HTML.
@@ -649,7 +826,7 @@ function mode(isManual) {
 }
 function target(){
   if(!manualMode) return parseLink(value('url'));
-  if(currentFile && !lines) throw Object.assign(new Error(fileProblem||'文件还在读取，请稍候。'),{field:'pick'});
+  if(currentFile && !lines) throw Object.assign(new Error(fileProblem||lx("Still reading your file. Please wait.","文件还在读取，请稍候。")),{field:'pick'});
   return manual({repo:value('repo'),sha:value('sha'),path:value('path'),
     start:value('start'),end:value('end'),plain},lines?.length);
 }
@@ -693,7 +870,7 @@ function markLines(){
     row.setAttribute('aria-pressed',String(first>0 && n>=first && n<=last));
   }
   const valid=first>0 && Number.isSafeInteger(first) && Number.isSafeInteger(last) && last>=first;
-  set('selection',valid ? '已选 '+lineLabel({start:first,end:last})+'，共 '+(last-first+1)+' 行。' : '行号都留空时，将指向整个文件。');
+  set('selection',valid ? lx("Selected ","已选 ")+lineLabel({start:first,end:last})+lx(". Total of ","，共 ")+(last-first+1)+lx(" lines."," 行。") : lx("Leave both blank for a link to the whole file.","行号都留空时，将指向整个文件。"));
 }
 function clearLines() {
   anchor=null;
@@ -704,7 +881,7 @@ function renderFile(){
   $('code').replaceChildren();
   show('viewer',Boolean(lines));
   show('fileBar',Boolean(currentFile));
-  set('fileName',currentFile?currentFile.name+(lines?' · '+lines.length+' 行':''):'');
+  set('fileName',currentFile?currentFile.name+(lines?' · '+lines.length+lx(" lines"," 行"):''):'');
   report('fileError',fileProblem);
   if(!lines) return;
   const fragment=document.createDocumentFragment();
@@ -714,7 +891,7 @@ function renderFile(){
     row.dataset.line=i+1;
     row.tabIndex=i===from?0:-1;
     row.append(node('span',i+1),document.createTextNode(lines[i]));
-    row.setAttribute('aria-label','第 '+(i+1)+' 行 '+lines[i].slice(0,160));
+    row.setAttribute('aria-label',lx("Line ","第 ")+(i+1)+lx(" · "," 行 ")+lines[i].slice(0,160));
     fragment.append(row);
   }
   $('code').append(fragment);
@@ -785,13 +962,13 @@ async function loadFile(file,replaceName) {
   renderFile();
   update();
   try {
-    if(file.size>FILE_LIMIT) throw new Error('文件超过 2 MiB。可移除文件后直接填写行号。');
+    if(file.size>FILE_LIMIT) throw new Error(lx("File exceeds 2 MiB. Remove it to enter line numbers manually.","文件超过 2 MiB。可移除文件后直接填写行号。"));
     const bytes=new Uint8Array(await file.arrayBuffer());
     if(currentFile!==file || value('encoding')!==encoding) return;
     lines=readLines(bytes,encoding);
   }catch(e){
     if(currentFile!==file || value('encoding')!==encoding) return;
-    fileProblem=e instanceof DOMException?'文件无法读取，请重新选择。':e.message;
+    fileProblem=e instanceof DOMException?lx("Could not read the file. Select it again.","文件无法读取，请重新选择。"):e.message;
   }
   renderFile();
   update();
@@ -817,9 +994,9 @@ function resetEditor(keepLocal=false){
     $('encoding').value='auto';
     plain=false;
   }
-  set('editorTitle','新增批注');
-  $('reset').replaceChildren(icon('undo'),'重置');
-  $('add').replaceChildren(icon('plus'),'加入草稿');
+  set('editorTitle',lx("Add a note","新增批注"));
+  $('reset').replaceChildren(icon('undo'),lx("Reset","重置"));
+  $('add').replaceChildren(icon('plus'),lx("Add to draft","加入草稿"));
 }
 function edit(item){
   const begin=()=>{
@@ -829,14 +1006,14 @@ function edit(item){
     $('url').value=link(item);
     $('reason').value=item.reason;
     $('suggestion').value=item.suggestion;
-    set('editorTitle','编辑第 '+(items.indexOf(item)+1)+' 处');
-    $('reset').replaceChildren(icon('close'),'取消编辑');
-    $('add').replaceChildren(icon('save'),'保存修改');
+    set('editorTitle',lx("Edit note ","编辑第 ")+(items.indexOf(item)+1)+lx(""," 处"));
+    $('reset').replaceChildren(icon('close'),lx("Cancel edit","取消编辑"));
+    $('add').replaceChildren(icon('save'),lx("Save changes","保存修改"));
     update();
     $('reason').focus({preventScroll:true});
     $('editorTitle').scrollIntoView({block:'center'});
   };
-  if(hasInput() && editorSnapshot()!==reusedLocation) confirmAction('改为编辑这条批注？','当前输入和选行将被替换，已加入的批注会保留。','继续编辑',begin);
+  if(hasInput() && editorSnapshot()!==reusedLocation) confirmAction(lx("Edit this note instead?","改为编辑这条批注？"),lx("Current input and selection will be replaced. Added notes stay in the draft.","当前输入和选行将被替换，已加入的批注会保留。"),lx("Continue","继续编辑"),begin);
   else begin();
 }
 function editorSnapshot(){
@@ -848,7 +1025,7 @@ function hasInput(){
 $('reset').onclick=()=>{
   const clear=()=>{resetEditor();update();};
   if(editing){mode(false);clear();}
-  else if(hasInput()) confirmAction('清空正在填写的内容？','将清空输入和选行，已加入的批注不受影响。','清空输入',clear);
+  else if(hasInput()) confirmAction(lx("Clear your input?","清空正在填写的内容？"),lx("This clears the editor and selected lines. Added notes stay in the draft.","将清空输入和选行，已加入的批注不受影响。"),lx("Clear input","清空输入"),clear);
   else clear();
 };
 function commitNote(){
@@ -867,7 +1044,7 @@ function commitNote(){
   resetEditor(manualMode&&!wasEditing);
   view(false);
   if(!wasEditing) $('list').scrollTop=$('list').scrollHeight;
-  notify((wasEditing?'修改已应用':'已加入草稿')+'，共 '+items.length+' 处。');
+  notify((wasEditing?lx("Changes saved","修改已应用"):lx("Added to draft","已加入草稿"))+lx(". Total of ","，共 ")+items.length+lx("."," 处。"));
   if(matchMedia('(max-width:950px)').matches) $('draftTitle').scrollIntoView({block:'center'});
 }
 $('add').onclick=commitNote;
@@ -877,8 +1054,8 @@ function move(item,offset){
   items.splice(pos+offset,0,item);
   dirty=true;update();
   const row=$('list').children[pos+offset];
-  row?.querySelector('button[aria-label="编辑"]')?.focus();
-  notify('已移至第 '+(pos+offset+1)+' 处。');
+  row?.querySelector(lx("button[aria-label=\"Edit\"]","button[aria-label=\"编辑\"]"))?.focus();
+  notify(lx("Moved to position ","已移至第 ")+(pos+offset+1)+lx("."," 处。"));
 }
 function remove(item){
   const pos=items.indexOf(item);
@@ -887,12 +1064,12 @@ function remove(item){
   items.splice(pos,1);
   dirty=true;update();
   $('undo').focus({preventScroll:true});
-  notify('已删除 1 处，可在草稿上方撤销。');
+  notify(lx("One note deleted. Choose Undo deletion to restore it.","已删除 1 处，可在草稿上方撤销。"));
 }
 $('undo').onclick=()=>{
   const last=deleted.pop();
   items.splice(last.pos,0,last.item);dirty=true;update();
-  notify('已恢复批注。');
+  notify(lx("Note restored.","已恢复批注。"));
 };
 function actionButton(text,symbol,callback,disabled=false,compact=false){
   const btn=node('button');
@@ -911,7 +1088,7 @@ function article(item,index,live){
   const meta=node('div',item.repo+'  ·  '+item.sha.slice(0,10),'meta');
   meta.title=link(item);
   card.append(top,meta);
-  for(const [title,body] of [['原因',item.reason],['建议',item.suggestion]]) {
+  for(const [title,body] of [[lx("Issue","原因"),item.reason],[lx("Suggestion","建议"),item.suggestion]]) {
     if(!body) continue;
     const p=node('p');
     p.append(node('b',title),document.createTextNode(body));
@@ -920,14 +1097,14 @@ function article(item,index,live){
   if(!live){
     const locked=Boolean(editing);
     const ops=node('div',null,'ops');
-    const del=actionButton('删除','delete',()=>remove(item),locked);
+    const del=actionButton(lx("Delete","删除"),'delete',()=>remove(item),locked);
     del.className='remove';
     ops.append(
-      actionButton('上移','up',()=>move(item,-1),locked||index===0,true),
-      actionButton('下移','down',()=>move(item,1),locked||index===items.length-1,true),
-      actionButton('编辑','edit',()=>edit(item),locked),del);
+      actionButton(lx("Move up","上移"),'up',()=>move(item,-1),locked||index===0,true),
+      actionButton(lx("Move down","下移"),'down',()=>move(item,1),locked||index===items.length-1,true),
+      actionButton(lx("Edit","编辑"),'edit',()=>edit(item),locked),del);
     card.append(ops);
-  } else card.append(node('p',editing?'修改预览':'待加入','sub'));
+  } else card.append(node('p',editing?lx("Proposed edit","修改预览"):lx("Pending","待加入"),'sub'));
   return card;
 }
 
@@ -945,11 +1122,11 @@ function preview(candidate){
   show('list',!rawMode && staged.length);
   set('count',items.length);
   show('history',deleted.length);
-  set('deleted','可恢复 '+deleted.length+' 处');
+  set('deleted',lx("Recoverable notes · ","可恢复 ")+deleted.length+lx(""," 处"));
   $('undo').disabled=Boolean(editing)||items.length>=MAX_ITEMS;
   show('pending',pending);
-  set('pending',candidate?(editing?'正在预览修改，请先保存修改或取消编辑。':'正在预览新批注，请先点“加入草稿”。'):
-    '当前输入尚未加入。请补全批注或清除输入后再导出。');
+  set('pending',candidate?(editing?lx("Save your changes or cancel editing before exporting.","正在预览修改，请先保存修改或取消编辑。"):lx("Choose Add to draft before exporting this note.","正在预览新批注，请先点“加入草稿”。")):
+    lx("Finish this note or clear the editor before exporting.","当前输入尚未加入。请补全批注或清除输入后再导出。"));
   $('raw').value=rawMode && staged.length?markdown(staged):'';
   if(rawMode) $('list').replaceChildren();
   else {
@@ -970,7 +1147,7 @@ function update(){
     if(!manualMode){
       show('resolved',true);
       show('linkTip',false);
-      set('resolved',location.repo+' · '+lineLabel(location)+'\n'+location.path+'\n提交 '+location.sha+'（仅核对格式）');
+      set('resolved',location.repo+' · '+lineLabel(location)+'\n'+location.path+lx("\nCommit ","\n提交 ")+location.sha+lx(" (format checked only)","（仅核对格式）"));
     }
   }catch(e){
     if(submitted || (!manualMode && value('url').trim())) {
@@ -980,7 +1157,7 @@ function update(){
   }
   if(location && (submitted || value('reason').trim())){
     try{
-      if(!editing && items.length>=MAX_ITEMS) throw new Error('已达到 60 处，请先保存，再新建另一份草稿。');
+      if(!editing && items.length>=MAX_ITEMS) throw new Error(lx("Limit of 60 notes. Save and start a new draft.","已达到 60 处，请先保存，再新建另一份草稿。"));
       candidate=prepare({...location,reason:value('reason'),suggestion:value('suggestion')});
     }catch(e){
       report('noteError',e.message);
@@ -1009,16 +1186,16 @@ function replaceDraft(next,isDemo,question,success){
     if(next.length && matchMedia('(max-width:950px)').matches) $('draftTitle').scrollIntoView({block:'center'});
   };
   if(items.length||hasInput()||deleted.length) {
-    confirmAction(question,'当前 '+items.length+' 处批注、未加入的输入和撤销记录会被替换。若需保留，请取消并先保存草稿。','确认替换',apply);
+    confirmAction(question,lx("Replace ","当前 ")+items.length+lx(" notes, unfinished edits and undo history. Cancel to save the draft first."," 处批注、未加入的输入和撤销记录会被替换。若需保留，请取消并先保存草稿。"),lx("Replace draft","确认替换"),apply);
   }else apply();
 }
-$('new').onclick=()=>replaceDraft([],false,'新建空白草稿？','已新建空白草稿。');
+$('new').onclick=()=>replaceDraft([],false,lx("Start a new draft?","新建空白草稿？"),lx("Blank draft created.","已新建空白草稿。"));
 $('demo').onclick=()=>{
-  const base='https://github.com/github/codeql/blob/b212af08a6cffbb434f3c8a2795a579e092792fd/';
+  const base='https://github.com/example-workspace/review-guide/blob/0123456789abcdef0123456789abcdef01234567/';
   replaceDraft([
-    {...parseLink(base+'README.md?plain=1#L5-L8'),reason:'示例：学习文档已经迁移，这里的入门链接可能仍指向旧站。',suggestion:'同步更新链接，并确认新地址能打开。'},
-    {...parseLink(base+'CONTRIBUTING.md?plain=1#L4'),reason:'示例：贡献指南里也有同一份文档的入口。',suggestion:'请一并核对，避免两处说明不一致。'}
-  ],true,'载入示例草稿？','已载入 2 处示例，可尝试编辑或调整顺序。');
+    {...parseLink(base+'README.md?plain=1#L5-L8'),reason:lx("The quick start still points to the old docs site.","示例：学习文档已经迁移，这里的入门链接可能仍指向旧站。"),suggestion:lx("Update the link and check its destination.","同步更新链接，并确认新地址能打开。")},
+    {...parseLink(base+'CONTRIBUTING.md?plain=1#L4'),reason:lx("The contribution guide links to the same page.","示例：贡献指南里也有同一份文档的入口。"),suggestion:lx("Check both references together.","请一并核对，避免两处说明不一致。")}
+  ],true,lx("Load example draft?","载入示例草稿？"),lx("Two sample notes loaded. Try editing or reordering them.","已载入 2 处示例，可尝试编辑或调整顺序。"));
 };
 function download(name,text,type){
   const blob=new Blob([text],{type:type+';charset=utf-8'});
@@ -1030,7 +1207,7 @@ function download(name,text,type){
   a.click();
   a.remove();
   setTimeout(()=>URL.revokeObjectURL(href),30000);
-  notify('已请求下载 '+name+'，请查看浏览器下载记录。');
+  notify(lx("Download requested for ","已请求下载 ")+name+lx(". Check your downloads.","，请查看浏览器下载记录。"));
 }
 $('save').onclick=()=>{
   download('LXLineMemo.lxlinememo.json',serialize(items),'application/json');
@@ -1042,7 +1219,7 @@ $('copy').onclick=async()=>{
   const text=markdown(items);
   try{
     await navigator.clipboard.writeText(text);
-    notify('已复制 Markdown，请在 GitHub 评论框粘贴并预览。');
+    notify(lx("Markdown copied. Paste and preview it on GitHub.","已复制 Markdown，请在 GitHub 评论框粘贴并预览。"));
   }catch{
     $('copyText').value=text;
     $('copyDialog').showModal();
@@ -1056,12 +1233,12 @@ $('importFile').onchange=async()=>{
   $('importFile').value='';
   if(!file) return;
   try{
-    if(file.size>DRAFT_LIMIT) throw new Error('文件超过 4 MiB，请检查是否为草稿。');
+    if(file.size>DRAFT_LIMIT) throw new Error(lx("File exceeds 4 MiB. Check that this is a draft.","文件超过 4 MiB，请检查是否为草稿。"));
     const data=deserialize(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
-    replaceDraft(data,false,'导入 '+data.length+' 处批注？','已导入 '+data.length+' 处批注。');
+    replaceDraft(data,false,lx("Import ","导入 ")+data.length+lx(" notes?"," 处批注？"),lx("Imported ","已导入 ")+data.length+lx(" notes."," 处批注。"));
   }catch(e){
-    const reason=e instanceof TypeError||e instanceof DOMException?'请检查是否为 UTF-8 草稿文件。':e.message;
-    notify('导入失败，原草稿未变。'+reason,true);
+    const reason=e instanceof TypeError||e instanceof DOMException?lx("Select a UTF-8 draft file.","请检查是否为 UTF-8 草稿文件。"):e.message;
+    notify(lx("Import failed. Draft unchanged. ","导入失败，原草稿未变。")+reason,true);
   }
 };
 window.addEventListener('beforeunload',event=>{
@@ -1069,6 +1246,17 @@ window.addEventListener('beforeunload',event=>{
     event.preventDefault();
     event.returnValue=true;
   }
+});
+lxInstall(()=>{
+  $('notice').hidden=true;
+  set('editorTitle',editing?lx('Edit note '+(items.indexOf(editing)+1),'编辑第 '+(items.indexOf(editing)+1)+' 处'):lx('Add a note','新增批注'));
+  $('reset').replaceChildren(icon(editing?'close':'undo'),editing?lx('Cancel edit','取消编辑'):lx('Reset','重置'));
+  $('add').replaceChildren(icon(editing?'save':'plus'),editing?lx('Save changes','保存修改'):lx('Add to draft','加入草稿'));
+  const top=$('code').scrollTop;
+  renderFile();
+  $('code').scrollTop=top;
+  markLines();
+  update();
 });
 update();
 </script>

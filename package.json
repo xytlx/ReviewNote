@@ -1,11 +1,13 @@
 {
   "name": "lxlinememo",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Local Markdown review notes for missed files in GitHub pull requests",
+  "description": "Draft review notes for lines outside a pull request diff.",
   "license": "MIT",
-  "engines": {"node": ">=20"},
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/core.test.mjs",

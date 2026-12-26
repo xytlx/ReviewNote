@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
@@ -13,15 +13,15 @@
 @@style@@
 </style>
 </head>
-<body>
-<noscript>请用启用了 JavaScript 的现代浏览器打开 LXLineMemo.html。</noscript>
+<body data-workspace="LXLineMemo">
+<noscript>Open this file in a browser with JavaScript enabled. 请用启用了 JavaScript 的现代浏览器打开 LXLineMemo.html。</noscript>
 <a class="skip" href="#main">跳到批注编辑区</a>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
   <symbol id="i-logo" viewBox="0 0 40 40">
-    <rect width="40" height="40" rx="12" fill="#087869"/>
+    <rect width="40" height="40" rx="12" fill="#274c91"/>
     <path d="M10 11a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-8l-6 5v-5h-2a2 2 0 0 1-2-2Z" fill="none" stroke="white" stroke-width="2.2" stroke-linejoin="round"/>
     <path d="M15 15h10m-10 5h5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="29" cy="26" r="5.2" stroke="#087869" stroke-width="2.4" fill="#ffb65c"/>
+    <circle cx="29" cy="26" r="5.2" stroke="#274c91" stroke-width="2.4" fill="#ff906d"/>
   </symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M4 5 12 2l8 3v6q0 7-8 11-8-4-8-11zM8.5 11.5l2.5 2.6L16 9"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
@@ -44,10 +44,10 @@
 </svg>
 <header>
   <div class="wrap bar">
-    <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>Review<b>Note</b></span></div>
+    <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>LXLine<b>Memo</b></span></div>
     <span class="brandSub">GitHub 审阅助手</span>
     <span class="offline" data-icon="shield">离线运行</span>
-    <nav aria-label="草稿文件与帮助">
+    <div class="lx-languages" role="group" aria-label="Language" ><button type="button" id="en" lang="en" aria-pressed="true">English</button><button type="button" id="zh" lang="zh-CN" aria-pressed="false">简体中文</button></div><nav aria-label="草稿文件与帮助">
       <button id="import" data-icon="import" title="从 JSON 文件继续编辑">导入草稿</button>
       <input type="file" id="importFile" hidden accept=".json,application/json" aria-label="选择 JSON 草稿">
       <button id="save" data-icon="save" disabled title="下载可继续编辑的 JSON 文件">保存草稿</button>
@@ -66,7 +66,7 @@
       <button id="new" class="outline" data-icon="new">新建草稿</button>
     </div>
   </div>
-  <div id="demoHint" class="hint" hidden>示例草稿 · 链接指向真实历史文件，批注为模拟内容。点“新建草稿”开始自己的审阅。</div>
+  <div id="demoHint" class="hint" hidden>示例草稿 · 链接和批注均为虚构内容。点“新建草稿”开始自己的审阅。</div>
   <div class="columns">
     <section class="card editor" aria-labelledby="editorTitle">
       <div class="cardHead">
@@ -149,22 +149,17 @@
       <div class="spread history" id="history" hidden><span id="deleted"></span><button id="undo" class="text" data-icon="undo">撤销删除</button></div>
       <p class="hint" id="pending" hidden></p>
       <div id="empty">
-        <svg viewBox="0 0 240 164" aria-hidden="true" fill="none">
-          <path d="M30 105c-8-26 12-67 53-74s64-17 96 3c25 16 39 46 25 78-10 23-68 36-101 30s-64-7-73-37Z" fill="#e5f5f0"/>
-          <g stroke-linecap="round" stroke-linejoin="round">
-            <path d="M51 91H36a15 15 0 1 0 0 30h28m101 12h32a19 19 0 0 0 19-19V72" stroke="#579a90" stroke-width="1.7" stroke-dasharray="3 6"/>
-            <rect x="54" y="40" width="99" height="105" rx="10" transform="rotate(-8 54 40)" fill="#b4e1d6" stroke="#58ad9c" stroke-width="1.6"/>
-            <path d="M74 31q0-10 10-10h63l25 25v82q0 10-10 10H84q-10 0-10-10Z" fill="#fff" stroke="#266157" stroke-width="2.4"/>
-            <path d="M147 22v16q0 8 8 8h16" stroke="#266157" stroke-width="2.3" fill="#daefe9"/>
-            <path d="M91 44h31" stroke="#0a8171" stroke-width="5"/>
-            <path d="M91 62h58m-58 33h58m-58 13h40m-40 12h28" stroke="#b7ceca" stroke-width="4"/>
-            <rect x="86" y="70" width="74" height="16" rx="4" fill="#ffedca"/>
-            <path d="M92 78h43" stroke="#db9239" stroke-width="3.5"/>
-            <path d="M150 65a8 8 0 0 1 8-8h36a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8h-19l-13 10V97h-4a8 8 0 0 1-8-8Z" fill="#087869" stroke="#075e54" stroke-width="2"/>
-            <path d="m165 77 8 7 13-14" stroke="#fff" stroke-width="3.5"/>
-            <path d="M41 41v13m-6-6h12m147-22v11m-5-5h10" stroke="#eb9e3d" stroke-width="3"/>
-            <circle cx="214" cy="60" r="3" fill="#5aa297"/><circle cx="45" cy="73" r="3" fill="#5aa297"/>
-          </g>
+        <svg viewBox="0 0 300 162" aria-hidden="true" fill="none">
+          <rect x="43" y="9" width="192" height="130" rx="12" fill="#d1def6" transform="rotate(-6 139 74)"/>
+          <rect x="40" y="17" width="200" height="124" rx="10" fill="#203767"/>
+          <path d="M41 45h198M74 46v94" stroke="#466298"/>
+          <g fill="#90addc"><circle cx="56" cy="31" r="3"/><circle cx="67" cy="31" r="3"/><circle cx="78" cy="31" r="3"/></g>
+          <rect x="41" y="77" width="198" height="17" fill="#526699"/>
+          <path d="M58 61h4m-4 12h4m-4 12h4m-4 12h4m-4 12h4m-4 12h4" stroke="#91a7d8" stroke-width="3" stroke-linecap="round"/>
+          <g stroke-linecap="round" stroke-width="4"><path d="M88 61h26m-13 12h54m-53 24h24m-38 12h34m-34 12h62" stroke="#b5cafd"/><path d="M127 61h40m-39 48h32" stroke="#83dfda"/><path d="M101 85h76" stroke="#ffd2a9"/></g>
+          <circle cx="60" cy="85" r="6" fill="#ff8b67"/>
+          <path d="M194 70a7 7 0 0 1 7-7h68a7 7 0 0 1 7 7v33a7 7 0 0 1-7 7h-50l-16 12v-12h-2a7 7 0 0 1-7-7Z" fill="#ffe3d4" stroke="#b85534" stroke-width="2"/>
+          <path d="M208 80h53m-53 12h28" stroke="#a44625" stroke-width="4" stroke-linecap="round"/>
         </svg>
         <h3>还没有批注</h3>
         <p>粘贴文件链接，写下漏改原因。<br>加入草稿后，可在这里调整顺序和内容。</p>
@@ -186,7 +181,7 @@
   <div class="spread"><h2 id="guideTitle">怎样获取固定链接？</h2><button data-close data-icon="close" class="iconBtn" aria-label="关闭帮助"></button></div>
   <ol>
     <li>在 GitHub 打开这次审阅对应版本的文件。分支上的内容会变，直接复制地址可能让行号错位。</li>
-    <li>按 <kbd>Y</kbd>，看地址里的 <code>/blob/</code> 后是否变成 40 位提交号。如果快捷键无效，在行号旁的菜单选 <b>Copy permalink</b>。</li>
+    <li>按 <kbd>Y</kbd>，看地址里的 <code>/blob/</code> 后是否变成 40 位提交号。如果快捷键无效，在行号旁的菜单选 <b>Copy permalink</b>.</li>
     <li>点击行号可选一行，按住 <kbd>Shift</kbd> 再点末行可选一段。复制地址或使用 <b>Copy permalink</b>。Markdown 文件先切到源码视图。</li>
   </ol>
   <h3>本地选行与核对</h3>

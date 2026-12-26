@@ -60,7 +60,7 @@ function mode(isManual) {
 }
 function target(){
   if(!manualMode) return parseLink(value('url'));
-  if(currentFile && !lines) throw Object.assign(new Error(fileProblem||'文件还在读取，请稍候。'),{field:'pick'});
+  if(currentFile && !lines) throw Object.assign(new Error(fileProblem||lx("Still reading your file. Please wait.","文件还在读取，请稍候。")),{field:'pick'});
   return manual({repo:value('repo'),sha:value('sha'),path:value('path'),
     start:value('start'),end:value('end'),plain},lines?.length);
 }
@@ -104,7 +104,7 @@ function markLines(){
     row.setAttribute('aria-pressed',String(first>0 && n>=first && n<=last));
   }
   const valid=first>0 && Number.isSafeInteger(first) && Number.isSafeInteger(last) && last>=first;
-  set('selection',valid ? '已选 '+lineLabel({start:first,end:last})+'，共 '+(last-first+1)+' 行。' : '行号都留空时，将指向整个文件。');
+  set('selection',valid ? lx("Selected ","已选 ")+lineLabel({start:first,end:last})+lx(". Total of ","，共 ")+(last-first+1)+lx(" lines."," 行。") : lx("Leave both blank for a link to the whole file.","行号都留空时，将指向整个文件。"));
 }
 function clearLines() {
   anchor=null;
@@ -115,7 +115,7 @@ function renderFile(){
   $('code').replaceChildren();
   show('viewer',Boolean(lines));
   show('fileBar',Boolean(currentFile));
-  set('fileName',currentFile?currentFile.name+(lines?' · '+lines.length+' 行':''):'');
+  set('fileName',currentFile?currentFile.name+(lines?' · '+lines.length+lx(" lines"," 行"):''):'');
   report('fileError',fileProblem);
   if(!lines) return;
   const fragment=document.createDocumentFragment();
@@ -125,7 +125,7 @@ function renderFile(){
     row.dataset.line=i+1;
     row.tabIndex=i===from?0:-1;
     row.append(node('span',i+1),document.createTextNode(lines[i]));
-    row.setAttribute('aria-label','第 '+(i+1)+' 行 '+lines[i].slice(0,160));
+    row.setAttribute('aria-label',lx("Line ","第 ")+(i+1)+lx(" · "," 行 ")+lines[i].slice(0,160));
     fragment.append(row);
   }
   $('code').append(fragment);
@@ -196,13 +196,13 @@ async function loadFile(file,replaceName) {
   renderFile();
   update();
   try {
-    if(file.size>FILE_LIMIT) throw new Error('文件超过 2 MiB。可移除文件后直接填写行号。');
+    if(file.size>FILE_LIMIT) throw new Error(lx("File exceeds 2 MiB. Remove it to enter line numbers manually.","文件超过 2 MiB。可移除文件后直接填写行号。"));
     const bytes=new Uint8Array(await file.arrayBuffer());
     if(currentFile!==file || value('encoding')!==encoding) return;
     lines=readLines(bytes,encoding);
   }catch(e){
     if(currentFile!==file || value('encoding')!==encoding) return;
-    fileProblem=e instanceof DOMException?'文件无法读取，请重新选择。':e.message;
+    fileProblem=e instanceof DOMException?lx("Could not read the file. Select it again.","文件无法读取，请重新选择。"):e.message;
   }
   renderFile();
   update();
@@ -228,9 +228,9 @@ function resetEditor(keepLocal=false){
     $('encoding').value='auto';
     plain=false;
   }
-  set('editorTitle','新增批注');
-  $('reset').replaceChildren(icon('undo'),'重置');
-  $('add').replaceChildren(icon('plus'),'加入草稿');
+  set('editorTitle',lx("Add a note","新增批注"));
+  $('reset').replaceChildren(icon('undo'),lx("Reset","重置"));
+  $('add').replaceChildren(icon('plus'),lx("Add to draft","加入草稿"));
 }
 function edit(item){
   const begin=()=>{
@@ -240,14 +240,14 @@ function edit(item){
     $('url').value=link(item);
     $('reason').value=item.reason;
     $('suggestion').value=item.suggestion;
-    set('editorTitle','编辑第 '+(items.indexOf(item)+1)+' 处');
-    $('reset').replaceChildren(icon('close'),'取消编辑');
-    $('add').replaceChildren(icon('save'),'保存修改');
+    set('editorTitle',lx("Edit note ","编辑第 ")+(items.indexOf(item)+1)+lx(""," 处"));
+    $('reset').replaceChildren(icon('close'),lx("Cancel edit","取消编辑"));
+    $('add').replaceChildren(icon('save'),lx("Save changes","保存修改"));
     update();
     $('reason').focus({preventScroll:true});
     $('editorTitle').scrollIntoView({block:'center'});
   };
-  if(hasInput() && editorSnapshot()!==reusedLocation) confirmAction('改为编辑这条批注？','当前输入和选行将被替换，已加入的批注会保留。','继续编辑',begin);
+  if(hasInput() && editorSnapshot()!==reusedLocation) confirmAction(lx("Edit this note instead?","改为编辑这条批注？"),lx("Current input and selection will be replaced. Added notes stay in the draft.","当前输入和选行将被替换，已加入的批注会保留。"),lx("Continue","继续编辑"),begin);
   else begin();
 }
 function editorSnapshot(){
@@ -259,7 +259,7 @@ function hasInput(){
 $('reset').onclick=()=>{
   const clear=()=>{resetEditor();update();};
   if(editing){mode(false);clear();}
-  else if(hasInput()) confirmAction('清空正在填写的内容？','将清空输入和选行，已加入的批注不受影响。','清空输入',clear);
+  else if(hasInput()) confirmAction(lx("Clear your input?","清空正在填写的内容？"),lx("This clears the editor and selected lines. Added notes stay in the draft.","将清空输入和选行，已加入的批注不受影响。"),lx("Clear input","清空输入"),clear);
   else clear();
 };
 function commitNote(){
@@ -278,7 +278,7 @@ function commitNote(){
   resetEditor(manualMode&&!wasEditing);
   view(false);
   if(!wasEditing) $('list').scrollTop=$('list').scrollHeight;
-  notify((wasEditing?'修改已应用':'已加入草稿')+'，共 '+items.length+' 处。');
+  notify((wasEditing?lx("Changes saved","修改已应用"):lx("Added to draft","已加入草稿"))+lx(". Total of ","，共 ")+items.length+lx("."," 处。"));
   if(matchMedia('(max-width:950px)').matches) $('draftTitle').scrollIntoView({block:'center'});
 }
 $('add').onclick=commitNote;
@@ -288,8 +288,8 @@ function move(item,offset){
   items.splice(pos+offset,0,item);
   dirty=true;update();
   const row=$('list').children[pos+offset];
-  row?.querySelector('button[aria-label="编辑"]')?.focus();
-  notify('已移至第 '+(pos+offset+1)+' 处。');
+  row?.querySelector(lx("button[aria-label=\"Edit\"]","button[aria-label=\"编辑\"]"))?.focus();
+  notify(lx("Moved to position ","已移至第 ")+(pos+offset+1)+lx("."," 处。"));
 }
 function remove(item){
   const pos=items.indexOf(item);
@@ -298,12 +298,12 @@ function remove(item){
   items.splice(pos,1);
   dirty=true;update();
   $('undo').focus({preventScroll:true});
-  notify('已删除 1 处，可在草稿上方撤销。');
+  notify(lx("One note deleted. Choose Undo deletion to restore it.","已删除 1 处，可在草稿上方撤销。"));
 }
 $('undo').onclick=()=>{
   const last=deleted.pop();
   items.splice(last.pos,0,last.item);dirty=true;update();
-  notify('已恢复批注。');
+  notify(lx("Note restored.","已恢复批注。"));
 };
 function actionButton(text,symbol,callback,disabled=false,compact=false){
   const btn=node('button');
@@ -322,7 +322,7 @@ function article(item,index,live){
   const meta=node('div',item.repo+'  ·  '+item.sha.slice(0,10),'meta');
   meta.title=link(item);
   card.append(top,meta);
-  for(const [title,body] of [['原因',item.reason],['建议',item.suggestion]]) {
+  for(const [title,body] of [[lx("Issue","原因"),item.reason],[lx("Suggestion","建议"),item.suggestion]]) {
     if(!body) continue;
     const p=node('p');
     p.append(node('b',title),document.createTextNode(body));
@@ -331,14 +331,14 @@ function article(item,index,live){
   if(!live){
     const locked=Boolean(editing);
     const ops=node('div',null,'ops');
-    const del=actionButton('删除','delete',()=>remove(item),locked);
+    const del=actionButton(lx("Delete","删除"),'delete',()=>remove(item),locked);
     del.className='remove';
     ops.append(
-      actionButton('上移','up',()=>move(item,-1),locked||index===0,true),
-      actionButton('下移','down',()=>move(item,1),locked||index===items.length-1,true),
-      actionButton('编辑','edit',()=>edit(item),locked),del);
+      actionButton(lx("Move up","上移"),'up',()=>move(item,-1),locked||index===0,true),
+      actionButton(lx("Move down","下移"),'down',()=>move(item,1),locked||index===items.length-1,true),
+      actionButton(lx("Edit","编辑"),'edit',()=>edit(item),locked),del);
     card.append(ops);
-  } else card.append(node('p',editing?'修改预览':'待加入','sub'));
+  } else card.append(node('p',editing?lx("Proposed edit","修改预览"):lx("Pending","待加入"),'sub'));
   return card;
 }
 
@@ -356,11 +356,11 @@ function preview(candidate){
   show('list',!rawMode && staged.length);
   set('count',items.length);
   show('history',deleted.length);
-  set('deleted','可恢复 '+deleted.length+' 处');
+  set('deleted',lx("Recoverable notes · ","可恢复 ")+deleted.length+lx(""," 处"));
   $('undo').disabled=Boolean(editing)||items.length>=MAX_ITEMS;
   show('pending',pending);
-  set('pending',candidate?(editing?'正在预览修改，请先保存修改或取消编辑。':'正在预览新批注，请先点“加入草稿”。'):
-    '当前输入尚未加入。请补全批注或清除输入后再导出。');
+  set('pending',candidate?(editing?lx("Save your changes or cancel editing before exporting.","正在预览修改，请先保存修改或取消编辑。"):lx("Choose Add to draft before exporting this note.","正在预览新批注，请先点“加入草稿”。")):
+    lx("Finish this note or clear the editor before exporting.","当前输入尚未加入。请补全批注或清除输入后再导出。"));
   $('raw').value=rawMode && staged.length?markdown(staged):'';
   if(rawMode) $('list').replaceChildren();
   else {
@@ -381,7 +381,7 @@ function update(){
     if(!manualMode){
       show('resolved',true);
       show('linkTip',false);
-      set('resolved',location.repo+' · '+lineLabel(location)+'\n'+location.path+'\n提交 '+location.sha+'（仅核对格式）');
+      set('resolved',location.repo+' · '+lineLabel(location)+'\n'+location.path+lx("\nCommit ","\n提交 ")+location.sha+lx(" (format checked only)","（仅核对格式）"));
     }
   }catch(e){
     if(submitted || (!manualMode && value('url').trim())) {
@@ -391,7 +391,7 @@ function update(){
   }
   if(location && (submitted || value('reason').trim())){
     try{
-      if(!editing && items.length>=MAX_ITEMS) throw new Error('已达到 60 处，请先保存，再新建另一份草稿。');
+      if(!editing && items.length>=MAX_ITEMS) throw new Error(lx("Limit of 60 notes. Save and start a new draft.","已达到 60 处，请先保存，再新建另一份草稿。"));
       candidate=prepare({...location,reason:value('reason'),suggestion:value('suggestion')});
     }catch(e){
       report('noteError',e.message);
@@ -420,16 +420,16 @@ function replaceDraft(next,isDemo,question,success){
     if(next.length && matchMedia('(max-width:950px)').matches) $('draftTitle').scrollIntoView({block:'center'});
   };
   if(items.length||hasInput()||deleted.length) {
-    confirmAction(question,'当前 '+items.length+' 处批注、未加入的输入和撤销记录会被替换。若需保留，请取消并先保存草稿。','确认替换',apply);
+    confirmAction(question,lx("Replace ","当前 ")+items.length+lx(" notes, unfinished edits and undo history. Cancel to save the draft first."," 处批注、未加入的输入和撤销记录会被替换。若需保留，请取消并先保存草稿。"),lx("Replace draft","确认替换"),apply);
   }else apply();
 }
-$('new').onclick=()=>replaceDraft([],false,'新建空白草稿？','已新建空白草稿。');
+$('new').onclick=()=>replaceDraft([],false,lx("Start a new draft?","新建空白草稿？"),lx("Blank draft created.","已新建空白草稿。"));
 $('demo').onclick=()=>{
-  const base='https://github.com/github/codeql/blob/b212af08a6cffbb434f3c8a2795a579e092792fd/';
+  const base='https://github.com/example-workspace/review-guide/blob/0123456789abcdef0123456789abcdef01234567/';
   replaceDraft([
-    {...parseLink(base+'README.md?plain=1#L5-L8'),reason:'示例：学习文档已经迁移，这里的入门链接可能仍指向旧站。',suggestion:'同步更新链接，并确认新地址能打开。'},
-    {...parseLink(base+'CONTRIBUTING.md?plain=1#L4'),reason:'示例：贡献指南里也有同一份文档的入口。',suggestion:'请一并核对，避免两处说明不一致。'}
-  ],true,'载入示例草稿？','已载入 2 处示例，可尝试编辑或调整顺序。');
+    {...parseLink(base+'README.md?plain=1#L5-L8'),reason:lx("The quick start still points to the old docs site.","示例：学习文档已经迁移，这里的入门链接可能仍指向旧站。"),suggestion:lx("Update the link and check its destination.","同步更新链接，并确认新地址能打开。")},
+    {...parseLink(base+'CONTRIBUTING.md?plain=1#L4'),reason:lx("The contribution guide links to the same page.","示例：贡献指南里也有同一份文档的入口。"),suggestion:lx("Check both references together.","请一并核对，避免两处说明不一致。")}
+  ],true,lx("Load example draft?","载入示例草稿？"),lx("Two sample notes loaded. Try editing or reordering them.","已载入 2 处示例，可尝试编辑或调整顺序。"));
 };
 function download(name,text,type){
   const blob=new Blob([text],{type:type+';charset=utf-8'});
@@ -441,7 +441,7 @@ function download(name,text,type){
   a.click();
   a.remove();
   setTimeout(()=>URL.revokeObjectURL(href),30000);
-  notify('已请求下载 '+name+'，请查看浏览器下载记录。');
+  notify(lx("Download requested for ","已请求下载 ")+name+lx(". Check your downloads.","，请查看浏览器下载记录。"));
 }
 $('save').onclick=()=>{
   download('LXLineMemo.lxlinememo.json',serialize(items),'application/json');
@@ -453,7 +453,7 @@ $('copy').onclick=async()=>{
   const text=markdown(items);
   try{
     await navigator.clipboard.writeText(text);
-    notify('已复制 Markdown，请在 GitHub 评论框粘贴并预览。');
+    notify(lx("Markdown copied. Paste and preview it on GitHub.","已复制 Markdown，请在 GitHub 评论框粘贴并预览。"));
   }catch{
     $('copyText').value=text;
     $('copyDialog').showModal();
@@ -467,12 +467,12 @@ $('importFile').onchange=async()=>{
   $('importFile').value='';
   if(!file) return;
   try{
-    if(file.size>DRAFT_LIMIT) throw new Error('文件超过 4 MiB，请检查是否为草稿。');
+    if(file.size>DRAFT_LIMIT) throw new Error(lx("File exceeds 4 MiB. Check that this is a draft.","文件超过 4 MiB，请检查是否为草稿。"));
     const data=deserialize(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
-    replaceDraft(data,false,'导入 '+data.length+' 处批注？','已导入 '+data.length+' 处批注。');
+    replaceDraft(data,false,lx("Import ","导入 ")+data.length+lx(" notes?"," 处批注？"),lx("Imported ","已导入 ")+data.length+lx(" notes."," 处批注。"));
   }catch(e){
-    const reason=e instanceof TypeError||e instanceof DOMException?'请检查是否为 UTF-8 草稿文件。':e.message;
-    notify('导入失败，原草稿未变。'+reason,true);
+    const reason=e instanceof TypeError||e instanceof DOMException?lx("Select a UTF-8 draft file.","请检查是否为 UTF-8 草稿文件。"):e.message;
+    notify(lx("Import failed. Draft unchanged. ","导入失败，原草稿未变。")+reason,true);
   }
 };
 window.addEventListener('beforeunload',event=>{
@@ -480,5 +480,16 @@ window.addEventListener('beforeunload',event=>{
     event.preventDefault();
     event.returnValue=true;
   }
+});
+lxInstall(()=>{
+  $('notice').hidden=true;
+  set('editorTitle',editing?lx('Edit note '+(items.indexOf(editing)+1),'编辑第 '+(items.indexOf(editing)+1)+' 处'):lx('Add a note','新增批注'));
+  $('reset').replaceChildren(icon(editing?'close':'undo'),editing?lx('Cancel edit','取消编辑'):lx('Reset','重置'));
+  $('add').replaceChildren(icon(editing?'save':'plus'),editing?lx('Save changes','保存修改'):lx('Add to draft','加入草稿'));
+  const top=$('code').scrollTop;
+  renderFile();
+  $('code').scrollTop=top;
+  markLines();
+  update();
 });
 update();
